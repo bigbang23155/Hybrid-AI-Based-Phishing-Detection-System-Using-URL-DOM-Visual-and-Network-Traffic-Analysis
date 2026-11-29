@@ -2,7 +2,7 @@ name: Archived paired submission challenge
 on:
   pull_request:
     paths:
-      - research/submission_v3/wave2_request.json
+      - research/submission_v3/benign_request.json
 permissions:
   contents: read
 concurrency:
@@ -23,7 +23,7 @@ jobs:
         id: request
         shell: bash
         run: |
-          if git diff --quiet HEAD^ HEAD -- research/submission_v3/wave2_request.json; then
+          if git diff --quiet HEAD^ HEAD -- research/submission_v3/benign_request.json; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -41,7 +41,7 @@ jobs:
           URLSCAN_API_KEY: ${{ secrets.URLSCAN_API_KEY }}
         run: |
           umask 077
-          python -m research.submission_v3.paired_archive collect --index research/submission_v3/wave2_request.json --output "$RUNNER_TEMP/paired-private"
+          python -m research.submission_v3.paired_archive collect --index research/submission_v3/benign_request.json --output "$RUNNER_TEMP/paired-private"
       - name: Encrypt the retained evidence
         if: success() && steps.request.outputs.run == 'true'
         env:

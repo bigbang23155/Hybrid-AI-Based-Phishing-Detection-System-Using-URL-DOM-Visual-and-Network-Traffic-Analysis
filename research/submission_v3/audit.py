@@ -184,7 +184,7 @@ def retrospective(old, supplement, output):
 
 
 def verify_native(records, rows, index=None):
-    prior, index_content, templates, images = read_index(
+    prior, index_content, templates, images, official_gov = read_index(
         index or Path(__file__).with_name("acquisition_request.json")
     )
     for r in rows:
@@ -213,7 +213,11 @@ def verify_native(records, rows, index=None):
             if source_label(j, 1) != 1:
                 raise ValueError("phishing verdict absent")
         elif (
-            root.removeprefix("www.") not in OFFICIAL
+            (
+                registered_domain(start) not in official_gov
+                if official_gov
+                else root.removeprefix("www.") not in OFFICIAL
+            )
             or root != urlsplit(end).hostname
             or any(
                 v.get("malicious") is True

@@ -240,7 +240,7 @@ class StopArchive(Exception):
     pass
 
 
-def make_index(old, supplement, output, additional=None):
+def make_index(old, supplement, output, additional=None, registry=None):
     domains, content, templates = exclusions(old, Path("."))
     images = []
     for directory in (old / "original_public_captures", old / "new_public_captures"):
@@ -258,10 +258,10 @@ def make_index(old, supplement, output, additional=None):
         domains.add(r["domain_sha256"])
         content.add(r["html_sha256"])
         templates.add(r["template_sha256"])
-    if additional:
-        for line in (additional / "records.jsonl").read_text().splitlines():
+    for directory in additional or []:
+        for line in (directory / "records.jsonl").read_text().splitlines():
             r = json.loads(line)
-            folder = additional / scan_id(r["id"])
+            folder = directory / scan_id(r["id"])
             scan = json.loads((folder / "result.json").read_bytes())
             domains.update(
                 digest(registered_domain(u))
@@ -280,12 +280,36 @@ def make_index(old, supplement, output, additional=None):
         "templates": sorted(templates),
         "images": sorted(set(images)),
     }
+    if registry:
+        import csv
+
+        with registry.open(encoding="utf-8-sig") as fp:
+            rows = list(csv.DictReader(fp))
+        government = {
+            r["Domain name"].lower()
+            for r in rows
+            if r["Domain name"].lower().endswith(".gov")
+        }
+        broad = {
+            r["Domain name"].lower()
+            for r in rows
+            if "Federal" in r["Domain type"] or "State" in r["Domain type"]
+        }
+        keep = lambda d: d in government and digest(d) not in domains
+        roots = sorted(filter(keep, broad), key=digest)[:1800]
+        roots += sorted(filter(keep, government - set(roots)), key=digest)[:1500]
+        entry.update(
+            official_gov_domains=sorted(set(roots)),
+            registry_sha256=hashlib.sha256(registry.read_bytes()).hexdigest(),
+        )
     payload = gzip.compress(json.dumps(entry).encode(), mtime=0)
     output.write_text(
         json.dumps(
             {
                 "request": "frozen-development-challenge-20261129",
-                "window": "date:[2026-11-02 TO 2026-11-15]" if additional else WINDOW,
+                "window": "date:[2026-11-02 TO 2026-11-15]"
+                if additional and not registry
+                else WINDOW,
                 "sha256": hashlib.sha256(payload).hexdigest(),
                 "fingerprints_gzip_b64": base64.b64encode(payload).decode(),
             }
@@ -305,11 +329,17 @@ def read_index(index):
     templates = set(entry["templates"])
     images = entry["images"]
     historical_exclusions(Path("."), domains, content)
-    return domains, content, templates, images
+    return (
+        domains,
+        content,
+        templates,
+        images,
+        set(entry.get("official_gov_domains", [])),
+    )
 
 
 def run(index, output, client):
-    domains, content, templates, images = read_index(index)
+    domains, content, templates, images, official_gov = read_index(index)
     window = json.loads(index.read_text()).get("window", WINDOW)
     if window not in (WINDOW, "date:[2026-11-02 TO 2026-11-15]"):
         raise ValueError("unsupported window")
@@ -351,36 +381,47 @@ def run(index, output, client):
     try:
         negatives = []
         positives = []
-        ds = sorted(
-            d
-            for d in OFFICIAL
-            if digest(registered_domain("https://" + d)) not in domains
-        )
-        for i in range(0, len(ds), 9):
-            hosts = [x for d in ds[i : i + 9] for x in (d, "www." + d)]
-            negatives.extend(
-                search(
-                    "task.domain.keyword:("
-                    + " OR ".join(hosts)
-                    + ") AND stats.requests:<30"
-                )
-            )
-        for clause in (
-            "task.source:openphish",
-            "task.source:phishtank",
-            "task.tags:phishing",
-        ):
-            for lo, hi in ((25, 55), (55, 110), (110, 180), (180, 400)):
-                positives.extend(
+        if official_gov:
+            ds = sorted(official_gov, key=digest)
+            for i in range(0, len(ds), 60):
+                negatives.extend(
                     search(
-                        clause
-                        + " AND stats.requests:["
-                        + str(lo)
-                        + " TO "
-                        + str(hi)
-                        + "]"
+                        "page.apexDomain:("
+                        + " OR ".join(ds[i : i + 60])
+                        + ") AND stats.requests:[1 TO 25]"
                     )
                 )
+        else:
+            ds = sorted(
+                d
+                for d in OFFICIAL
+                if digest(registered_domain("https://" + d)) not in domains
+            )
+            for i in range(0, len(ds), 9):
+                hosts = [x for d in ds[i : i + 9] for x in (d, "www." + d)]
+                negatives.extend(
+                    search(
+                        "task.domain.keyword:("
+                        + " OR ".join(hosts)
+                        + ") AND stats.requests:<30"
+                    )
+                )
+            for clause in (
+                "task.source:openphish",
+                "task.source:phishtank",
+                "task.tags:phishing",
+            ):
+                for lo, hi in ((25, 55), (55, 110), (110, 180), (180, 400)):
+                    positives.extend(
+                        search(
+                            clause
+                            + " AND stats.requests:["
+                            + str(lo)
+                            + " TO "
+                            + str(hi)
+                            + "]"
+                        )
+                    )
 
         def order(hits):
             seen = set()
@@ -402,7 +443,7 @@ def run(index, output, client):
             return out
 
         for pair in zip_longest(order(negatives), order(positives)):
-            if min(counts[0], counts[1]) >= TARGET:
+            if (counts[0] if official_gov else min(counts[0], counts[1])) >= TARGET:
                 stop = "quotas_reached"
                 break
             for label, h in enumerate(pair):
@@ -416,7 +457,11 @@ def run(index, output, client):
                 if dh & domains:
                     continue
                 if label == 0 and (
-                    host.removeprefix("www.") not in OFFICIAL
+                    (
+                        registered_domain(start) not in official_gov
+                        if official_gov
+                        else host.removeprefix("www.") not in OFFICIAL
+                    )
                     or host != urlsplit(end).hostname
                 ):
                     continue
@@ -427,6 +472,20 @@ def run(index, output, client):
                     markup = html.decode("utf-8-sig")
                     th, tags = structure(markup)
                     bucket = stratum(tags)
+                    if official_gov and (
+                        tags < 5
+                        or any(
+                            t in markup[:14000].lower()
+                            for t in (
+                                "<title>access denied",
+                                "<title>404",
+                                "<title>just a moment",
+                                "<title>service unavailable",
+                            )
+                        )
+                    ):
+                        stats["error_or_empty_page"] += 1
+                        continue
                     if (label == 0 and bucket != "simple") or (
                         label == 1 and bucket != "complex"
                     ):
@@ -555,7 +614,8 @@ if __name__ == "__main__":
     ]:
         q = sub.add_parser(cmd)
         if cmd == "index":
-            q.add_argument("--additional", type=Path)
+            q.add_argument("--additional", type=Path, nargs="+")
+            q.add_argument("--registry", type=Path)
         for name in names:
             q.add_argument("--" + name, type=Path, required=True)
     a = vars(p.parse_args())

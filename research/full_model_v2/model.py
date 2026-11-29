@@ -64,6 +64,7 @@ def at(y,p,t=.5):
  decision=metrics(y,np.where(np.isfinite(p),np.where(p>=t,1.,0.),np.nan))
  for k in ('tn','fp','fn','tp','precision','recall','f1','fpr','balanced_accuracy'):
   if k in decision:result[k]=decision[k]
+ if result.get('n',0):result['accuracy']=(result['tp']+result['tn'])/result['n']
  return result
 
 def meta_x(p):
@@ -96,7 +97,7 @@ def outputs(bundle,rows,mask=None):
  p=np.array(singles).T
  if mask is not None:p[:,[m not in mask for m in MODS]]=np.nan
  table={m:p[:,i] for i,m in enumerate(MODS)}
- table['weighted_fusion']=weighted(p,bundle['weights']);table['stacked_fusion']=stacked(bundle['meta'],p)
+ table['weighted_fusion']=weighted(p,bundle['weights']);table['stacked_fusion']=stacked(bundle['meta'],p);table['equal_fusion']=weighted(p,np.ones(4))
  for c in ('url_dom','url_dom_visual','all_four'):
   key=bundle['combo_models'][c]
   table[c]=score(entries[key],rows) if mask is None or set(COMBINATIONS[c])<=set(mask) else np.full(len(rows),np.nan)
@@ -140,7 +141,7 @@ def run(rows,output):
  selected={c:min((f+'__'+c for f in FAMILIES),key=lambda k:(balanced_brier(y,oof[k]),k)) for c in COMBINATIONS}
  singles={m:selected[m] for m in MODS};p=np.array([oof[singles[m]] for m in MODS]).T;meta,weights=fusion_fit(y,p,groups)
  train_scores={m:p[:,i] for i,m in enumerate(MODS)};train_scores.update({c:oof[selected[c]] for c in ('url_dom','url_dom_visual','all_four')});train_scores['weighted_fusion']=weighted(p,weights)
- thresholds={k:threshold(y,v) for k,v in train_scores.items()};thresholds['stacked_fusion']=.5
+ thresholds={k:threshold(y,v) for k,v in train_scores.items()};thresholds['stacked_fusion']=.5;thresholds['equal_fusion']=.5
  bundle={'schema':SCHEMA,'features':FEATURES,'entries':entries,'single_models':singles,'combo_models':{c:selected[c] for c in ('url_dom','url_dom_visual','all_four')},'meta':meta,'weights':weights,'thresholds':thresholds,'train_groups':sorted(set(groups)),'train_ids':[r['id'] for r in train],'selected':'weighted_fusion','seed':SEED,'not_for_production':True}
  values,_=outputs(bundle,val);vy=np.array([r['label'] for r in val]);complete=usable(val,MODS)
  if len(set(vy[complete]))<2:raise ValueError('common_validation_requires_both_classes')

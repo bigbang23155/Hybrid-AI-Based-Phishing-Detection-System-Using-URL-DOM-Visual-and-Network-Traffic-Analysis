@@ -77,7 +77,7 @@ def run(work,publish,recipient,client):
                 attempt['status']='source_label_or_page_quality_not_supported';continue
             # Cap positive registered domains at two; retain every rejected attempt.
             from phishing_url.url_cleaning import registered_domain
-            dom=registered_domain(urlsplit(result['page']['url']).hostname)
+            dom=registered_domain(result['page']['url'])
             if expected==1 and sum(r['domain']==dom for r in records)>=2:
                 attempt['status']='domain_cap';continue
             folder=work/uid;folder.mkdir();artifacts={}

@@ -318,6 +318,20 @@ def make_index(old, supplement, output, additional=None, registry=None):
     )
 
 
+def is_control_home(url, approved):
+    p = urlsplit(url)
+    host = (p.hostname or "").lower()
+    try:
+        port = p.port
+    except ValueError:
+        return False
+    return (
+        p.scheme == "https" and host.removeprefix("www.") in approved
+        and p.path in ("", "/") and not p.query and not p.fragment
+        and not p.username and not p.password and port in (None, 443)
+    )
+
+
 def read_index(index):
     packet = json.loads(index.read_text())
     data = base64.b64decode(packet["fingerprints_gzip_b64"], validate=True)
@@ -342,7 +356,8 @@ def run(index, output, client):
     domains, content, templates, images, official_gov = read_index(index)
     config = json.loads(index.read_text())
     topup = config.get("protocol") == "journal-positive-topup-v1"
-    general = config.get("protocol") == "journal-stratified-dev-v1" or topup
+    controls = config.get("protocol") == "journal-independent-homepage-controls-v1"
+    general = config.get("protocol") == "journal-stratified-dev-v1" or topup or controls
     window = config.get("window", WINDOW)
     cells = Counter()
     if topup:
@@ -351,7 +366,7 @@ def run(index, output, client):
     strata = ("simple", "middle", "complex")
 
     def full(label):
-        if topup and label == 0:
+        if (topup and label == 0) or (controls and label == 1):
             return True
         return (
             all(cells[label, level] >= 12 for level in strata)
@@ -417,6 +432,13 @@ def run(index, output, client):
                                 f"{clause} AND stats.requests:[{lo} TO {hi}] AND date:[{days}]"
                             )
                         )
+        elif controls:
+            approved = sorted(official_gov, key=digest)
+            for i in range(0, len(approved), 60):
+                negatives.extend(search(
+                    "page.apexDomain:(" + " OR ".join(approved[i:i+60])
+                    + ") AND stats.requests:[1 TO 500]"
+                ))
         elif general:
             approved = sorted(official_gov, key=digest)
             for i in range(0, len(approved), 60):
@@ -510,6 +532,8 @@ def run(index, output, client):
                 dh = {digest(registered_domain(x)) for x in (start, end)}
                 host = urlsplit(start).hostname or ""
                 if dh & domains:
+                    continue
+                if controls and not all(is_control_home(x, official_gov) for x in (start, end)):
                     continue
                 if label == 0 and (
                     (
@@ -613,6 +637,7 @@ def run(index, output, client):
                             "label": label,
                             "label_source": "urlscan_phishing_verdict"
                             if label
+                            else "uci_benign_homepage_archive_agreement" if controls
                             else "official_page_assumed_benign",
                             "features": features,
                             "stratum": bucket,

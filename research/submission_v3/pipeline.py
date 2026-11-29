@@ -438,6 +438,14 @@ def train(old, supplement, output):
 def infer(bundle, rows, policy=None):
     validate(rows)
     policy = policy or bundle["default"]
+    if "first_candidate" in bundle:
+        if policy == "http" and bundle.get("native_http"):
+            return score(bundle["native_heads"][bundle["native_http"]], rows), 0.5
+        if policy in ("corrected_fusion", "corrected_dom"):
+            from .corrective import apply
+
+            return apply(bundle, rows, policy)
+        return infer(bundle["first_candidate"], rows, policy)
     if policy == "previous_dom":
         return v2_method(bundle["previous"], rows, "dom")
     raw = capture_scores(bundle["heads"], rows)

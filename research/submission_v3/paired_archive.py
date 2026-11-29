@@ -152,17 +152,84 @@ OFFICIAL = set(DOMAINS) | {
     "info.cern.ch",
 }
 OFFICIAL.update(
-    """osc.gov nmb.gov nwtrb.gov ncpc.gov acfr.gov achp.gov usoge.gov
-nigc.gov sba.gov nhtsa.gov ntsb.gov fhfa.gov fiscaltreasury.gov treasurydirect.gov
-eeoc.gov fmcs.gov ftz.gov fcsm.gov fec.gov gpo.gov uscc.gov nepa.gov usda.gov
-fmc.gov pbgc.gov americorps.gov oshrc.gov usda.gov mspb.gov rrb.gov
-fema.gov medpac.gov uscis.gov nist.gov nrel.gov lbl.gov ornl.gov anl.gov
-sandia.gov pnnl.gov slac.stanford.edu fnal.gov usafa.edu usna.edu usma.edu
-ntia.gov nclis.gov mmc.gov hhs.gov va.gov cbp.gov tsa.gov doi.gov
-doleta.gov niaid.nih.gov energy.gov rockylinux.org almalinux.org
-opensuse.org kde.org gnome.org xfce.org haiku-os.org netbsd.org freepascal.org
-ocaml.org haskell.org racket-lang.org julialang.org elixir-lang.org erlang.org
-www.gnu.org mercurial-scm.org fossi-foundation.org openprinting.org kernelnewbies.org""".split()
+    [
+        "osc.gov",
+        "nmb.gov",
+        "nwtrb.gov",
+        "ncpc.gov",
+        "acfr.gov",
+        "achp.gov",
+        "usoge.gov",
+        "nigc.gov",
+        "sba.gov",
+        "nhtsa.gov",
+        "ntsb.gov",
+        "fhfa.gov",
+        "fiscaltreasury.gov",
+        "treasurydirect.gov",
+        "eeoc.gov",
+        "fmcs.gov",
+        "ftz.gov",
+        "fcsm.gov",
+        "fec.gov",
+        "gpo.gov",
+        "uscc.gov",
+        "nepa.gov",
+        "usda.gov",
+        "fmc.gov",
+        "pbgc.gov",
+        "americorps.gov",
+        "oshrc.gov",
+        "usda.gov",
+        "mspb.gov",
+        "rrb.gov",
+        "fema.gov",
+        "medpac.gov",
+        "uscis.gov",
+        "nist.gov",
+        "nrel.gov",
+        "lbl.gov",
+        "ornl.gov",
+        "anl.gov",
+        "sandia.gov",
+        "pnnl.gov",
+        "slac.stanford.edu",
+        "fnal.gov",
+        "usafa.edu",
+        "usna.edu",
+        "usma.edu",
+        "ntia.gov",
+        "nclis.gov",
+        "mmc.gov",
+        "hhs.gov",
+        "va.gov",
+        "cbp.gov",
+        "tsa.gov",
+        "doi.gov",
+        "doleta.gov",
+        "niaid.nih.gov",
+        "energy.gov",
+        "rockylinux.org",
+        "almalinux.org",
+        "opensuse.org",
+        "kde.org",
+        "gnome.org",
+        "xfce.org",
+        "haiku-os.org",
+        "netbsd.org",
+        "freepascal.org",
+        "ocaml.org",
+        "haskell.org",
+        "racket-lang.org",
+        "julialang.org",
+        "elixir-lang.org",
+        "erlang.org",
+        "www.gnu.org",
+        "mercurial-scm.org",
+        "fossi-foundation.org",
+        "openprinting.org",
+        "kernelnewbies.org",
+    ]
 )
 LIMIT = 450
 TARGET = 12

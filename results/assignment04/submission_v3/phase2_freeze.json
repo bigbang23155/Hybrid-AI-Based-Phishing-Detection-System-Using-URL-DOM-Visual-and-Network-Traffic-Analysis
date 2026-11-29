@@ -1,0 +1,17 @@
+{
+  "default": "corrected_fusion",
+  "native_fusion": [
+    "joint_http",
+    0.45
+  ],
+  "native_dom": [
+    "dom",
+    0.55
+  ],
+  "standalone_http": "http20",
+  "complete_fit_rows": 136,
+  "wave1_feedback": 20,
+  "wave2_training_rows": 0,
+  "test_evaluations": 0,
+  "bundle_sha256": "a878f286a70a95bc4d5959646b16b6a6e6f58e9fbe695e78d4d8399281f2ebfa"
+}

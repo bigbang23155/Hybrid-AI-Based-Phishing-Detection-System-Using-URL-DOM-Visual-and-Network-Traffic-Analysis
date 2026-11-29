@@ -17,7 +17,7 @@ def input_record(url,source=''):
  if source.strip():f['dom']=vector('dom',dom_features(source,url))
  return {'schema':SCHEMA,'id':'interactive-input','partition':'inference','features':f}
 
-def handler(bundle):
+def handler(bundle, predict_batch=predict):
  from http.server import BaseHTTPRequestHandler
  class Handler(BaseHTTPRequestHandler):
   def log_message(self,*args):pass
@@ -29,7 +29,7 @@ def handler(bundle):
    try:
     n=int(self.headers.get('Content-Length','0'))
     if not 0<n<=3_000_000:raise ValueError('request_size')
-    j=json.loads(self.rfile.read(n));r=input_record(j.get('url'),j.get('html',''));self.respond(200,json.dumps(predict(bundle,[r])[0],allow_nan=False).encode())
+    j=json.loads(self.rfile.read(n));r=input_record(j.get('url'),j.get('html',''));self.respond(200,json.dumps(predict_batch(bundle,[r])[0],allow_nan=False).encode())
    except (ValueError,TypeError,KeyError,AttributeError):self.respond(400,b'{"error":"invalid_request_or_features"}')
  return Handler
 

@@ -9,7 +9,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 
-from research.full_model_v2.inference import input_record
+from research.full_model_v2.inference import handler, input_record
 from research.full_model_v2.model import validate
 
 from .pipeline import cohort_table, infer, read_rows, write_json
@@ -138,11 +138,14 @@ if __name__ == "__main__":
     for cmd, args in [
         ("freeze", ("release", "old", "supplement")),
         ("predict", ("release", "output")),
+        ("serve", ("release",)),
         ("formal-test", ("release", "holdout")),
     ]:
         x = sub.add_parser(cmd)
         for name in args:
             x.add_argument("--" + name, type=Path, required=True)
+        if cmd == "serve":
+            x.add_argument("--port", type=int, default=8765)
         if cmd == "predict":
             group = x.add_mutually_exclusive_group(required=True)
             group.add_argument("--records", type=Path)
@@ -151,6 +154,8 @@ if __name__ == "__main__":
             x.add_argument(
                 "--policy",
                 choices=[
+                    "corrected_fusion",
+                    "corrected_dom",
                     "routed_fusion",
                     "routed_dom",
                     "http",
@@ -164,6 +169,19 @@ if __name__ == "__main__":
         freeze(a.release, a.old, a.supplement)
     elif a.action == "formal-test":
         formal(a.release, a.holdout)
+    elif a.action == "serve":
+        from http.server import ThreadingHTTPServer
+
+        _, bundle = read_bundle(a.release)
+
+        def predict_batch(b, rows):
+            scores, cuts = infer(b, rows)
+            return predictions(rows, scores, cuts, b["default"])
+
+        with ThreadingHTTPServer(
+            ("127.0.0.1", a.port), handler(bundle, predict_batch)
+        ) as server:
+            server.serve_forever()
     else:
         if a.html and not a.url:
             p.error("--html requires --url")

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: full-model-public-cohort
+  group: submission-archived-evidence
   cancel-in-progress: false
 jobs:
   paired:

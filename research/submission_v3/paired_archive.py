@@ -1,0 +1,472 @@
+"""Retrieve already-public archived scans for a separate native four-modality challenge."""
+
+import argparse
+import base64
+import gzip
+import hashlib
+import json
+import os
+from collections import Counter
+from itertools import zip_longest
+from pathlib import Path
+from urllib.parse import urlencode, urlsplit
+
+from phishing_url.url_cleaning import registered_domain
+from research.full_model_v1.acquire import source_label
+from research.full_model_v2.acquire import DOMAINS
+from research.full_model_v2.features import (
+    dom_features,
+    http_features,
+    url_features,
+    vector,
+    visual_features,
+)
+from research.full_model_v2.prepare import SCHEMA, image_hash
+from research.urlscan_v1.client import CaptureError, Client, scan_id
+
+from .challenge import digest, exclusions, historical_exclusions, stratum, structure
+
+OFFICIAL = set(DOMAINS) | {
+    "iana.org",
+    "ietf.org",
+    "rfc-editor.org",
+    "w3.org",
+    "icann.org",
+    "isc.org",
+    "kernel.org",
+    "debian.org",
+    "freebsd.org",
+    "openbsd.org",
+    "netbsd.org",
+    "python.org",
+    "perl.org",
+    "ruby-lang.org",
+    "lua.org",
+    "cmake.org",
+    "mesonbuild.com",
+    "git-scm.com",
+    "freedesktop.org",
+    "x.org",
+    "xfce.org",
+    "gentoo.org",
+    "archlinux.org",
+    "alpine-linux.org",
+    "busybox.net",
+    "musl-libc.org",
+    "ffmpeg.org",
+    "imagemagick.org",
+    "graphviz.org",
+    "gnuplot.info",
+    "rsync.samba.org",
+    "samba.org",
+    "wireshark.org",
+    "tcpdump.org",
+    "gnupg.org",
+    "openvpn.net",
+    "bind9.net",
+    "unbound.net",
+    "libpng.org",
+    "libjpeg-turbo.org",
+    "libsodium.org",
+    "libarchive.org",
+    "ncua.gov",
+    "gao.gov",
+    "nps.gov",
+    "blm.gov",
+    "sec.gov",
+    "faa.gov",
+    "noaa.gov",
+    "weather.gov",
+    "nasa.gov",
+    "loc.gov",
+    "usaid.gov",
+    "nrc.gov",
+    "ssa.gov",
+    "usps.com",
+    "ftc.gov",
+    "nara.gov",
+    "archives.gov",
+    "fcc.gov",
+    "federalreserve.gov",
+    "irs.gov",
+    "opm.gov",
+    "gsa.gov",
+    "dol.gov",
+    "doi.gov",
+    "justice.gov",
+    "nist.gov",
+    "usda.gov",
+    "uspto.gov",
+    "copyright.gov",
+    "cisa.gov",
+    "consumerfinance.gov",
+    "nsf.gov",
+    "neh.gov",
+    "arts.gov",
+    "usitc.gov",
+    "fdic.gov",
+    "frbservices.org",
+    "uscourts.gov",
+    "senate.gov",
+    "house.gov",
+    "oregon.gov",
+    "ohio.gov",
+    "michigan.gov",
+    "mass.gov",
+    "nj.gov",
+    "maine.gov",
+    "in.gov",
+    "alaska.gov",
+    "hawaii.gov",
+    "mn.gov",
+    "iowa.gov",
+    "vermont.gov",
+    "utah.gov",
+    "montana.gov",
+    "nebraska.gov",
+    "maryland.gov",
+    "wisconsin.gov",
+    "idaho.gov",
+    "pa.gov",
+    "fl.gov",
+    "az.gov",
+    "nm.gov",
+    "colorado.gov",
+    "illinois.gov",
+    "ca.gov",
+    "texas.gov",
+    "arizona.edu",
+    "oregonstate.edu",
+    "purdue.edu",
+    "illinoisstate.edu",
+    "uiowa.edu",
+    "missouri.edu",
+    "uic.edu",
+    "sdsu.edu",
+    "uwyo.edu",
+    "uvm.edu",
+    "unm.edu",
+    "example.com",
+    "example.org",
+    "example.net",
+    "info.cern.ch",
+}
+LIMIT = 450
+TARGET = 12
+WINDOW = "date:[2026-10-30 TO 2026-11-29]"
+
+
+class StopArchive(Exception):
+    pass
+
+
+def make_index(old, supplement, output):
+    domains, content, templates = exclusions(old, Path("."))
+    images = []
+    for directory in (old / "original_public_captures", old / "new_public_captures"):
+        for rec in json.loads((directory / "records.json").read_text()):
+            item = rec["artifacts"].get("screenshot")
+            if item:
+                try:
+                    images.append(
+                        image_hash((directory / rec["id"] / item["file"]).read_bytes())
+                    )
+                except (ValueError, OSError):
+                    pass
+    for line in supplement.read_text().splitlines():
+        r = json.loads(line)
+        domains.add(r["domain_sha256"])
+        content.add(r["html_sha256"])
+        templates.add(r["template_sha256"])
+    historical_domains = set()
+    historical_content = set()
+    historical_exclusions(Path("."), historical_domains, historical_content)
+    # Ship only incremental fingerprints. The runner already has the historical registries.
+    entry = {
+        "domains": sorted(domains - historical_domains),
+        "content": sorted(v for v in content - historical_content if v),
+        "templates": sorted(templates),
+        "images": sorted(set(images)),
+    }
+    payload = gzip.compress(json.dumps(entry).encode(), mtime=0)
+    output.write_text(
+        json.dumps(
+            {
+                "request": "frozen-development-challenge-20261129",
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "fingerprints_gzip_b64": base64.b64encode(payload).decode(),
+            }
+        )
+        + "\n"
+    )
+
+
+def run(index, output, client):
+    packet = json.loads(index.read_text())
+    data = base64.b64decode(packet["fingerprints_gzip_b64"], validate=True)
+    if hashlib.sha256(data).hexdigest() != packet["sha256"]:
+        raise ValueError("index corruption")
+    entry = json.loads(gzip.decompress(data))
+    domains = set(entry["domains"])
+    content = set(entry["content"])
+    templates = set(entry["templates"])
+    images = entry["images"]
+    historical_exclusions(Path("."), domains, content)
+    output.mkdir(mode=0o700)
+    stats = Counter()
+    counts = Counter()
+    rows = []
+    queries = []
+    stop = "candidates_exhausted"
+
+    def get(path):
+        try:
+            return client.get(path).body
+        except CaptureError as exc:
+            stats[exc.code] += 1
+            if exc.status in (401, 403, 429) or exc.code in (
+                "request_budget_exhausted",
+                "retry_deferred",
+            ):
+                raise StopArchive(exc.code) from None
+            return b""
+
+    def search(q):
+        raw = get(
+            "/api/v1/search/?"
+            + urlencode(
+                {
+                    "q": q
+                    + " AND task.visibility:public AND page.status:200 AND "
+                    + WINDOW,
+                    "size": 100,
+                }
+            )
+        )
+        results = json.loads(raw).get("results", []) if raw else []
+        queries.append({"q": q, "returned": len(results)})
+        return results
+
+    try:
+        negatives = []
+        positives = []
+        ds = sorted(
+            d
+            for d in OFFICIAL
+            if digest(registered_domain("https://" + d)) not in domains
+        )
+        for i in range(0, len(ds), 9):
+            hosts = [x for d in ds[i : i + 9] for x in (d, "www." + d)]
+            negatives.extend(
+                search(
+                    "task.domain.keyword:("
+                    + " OR ".join(hosts)
+                    + ") AND stats.requests:<30"
+                )
+            )
+        for clause in (
+            "task.source:openphish",
+            "task.source:phishtank",
+            "task.tags:phishing",
+        ):
+            for lo, hi in ((25, 55), (55, 110), (110, 180), (180, 400)):
+                positives.extend(
+                    search(
+                        clause
+                        + " AND stats.requests:["
+                        + str(lo)
+                        + " TO "
+                        + str(hi)
+                        + "]"
+                    )
+                )
+
+        def order(hits):
+            seen = set()
+            out = []
+            pool = {}
+            for h in hits:
+                u = h.get("_id")
+                domain = registered_domain(h.get("page", {}).get("url", ""))
+                if not u or u in seen or not domain or digest(domain) in domains:
+                    continue
+                seen.add(u)
+                pool.setdefault(domain, []).append(h)
+            for group in pool.values():
+                group.sort(key=lambda h: digest(h["_id"]))
+            for depth in range(3):
+                for domain in sorted(pool, key=digest):
+                    if depth < len(pool[domain]):
+                        out.append(pool[domain][depth])
+            return out
+
+        for pair in zip_longest(order(negatives), order(positives)):
+            if min(counts[0], counts[1]) >= TARGET:
+                stop = "quotas_reached"
+                break
+            for label, h in enumerate(pair):
+                if h is None or counts[label] >= TARGET:
+                    continue
+                uid = scan_id(h["_id"])
+                start = h["task"]["url"]
+                end = h["page"]["url"]
+                dh = {digest(registered_domain(x)) for x in (start, end)}
+                host = urlsplit(start).hostname or ""
+                if dh & domains:
+                    continue
+                if label == 0 and (
+                    host.removeprefix("www.") not in OFFICIAL
+                    or host != urlsplit(end).hostname
+                ):
+                    continue
+                try:
+                    html = get("/dom/" + uid + "/")
+                    if not html or len(html) > 2 * 1024 * 1024:
+                        continue
+                    markup = html.decode("utf-8-sig")
+                    th, tags = structure(markup)
+                    bucket = stratum(tags)
+                    if (label == 0 and bucket != "simple") or (
+                        label == 1 and bucket != "complex"
+                    ):
+                        stats["other_complexity"] += 1
+                        continue
+                    ch = hashlib.sha256(html).hexdigest()
+                    if ch in content or th in templates:
+                        stats["known_markup"] += 1
+                        continue
+                    raw = get("/api/v1/result/" + uid + "/")
+                    if not raw:
+                        continue
+                    j = json.loads(raw)
+                    if (
+                        j["task"]["uuid"] != uid
+                        or j["task"]["url"] != start
+                        or j["page"]["url"] != end
+                        or j["task"]["visibility"] != "public"
+                        or not 200 <= int(j["page"]["status"]) < 300
+                    ):
+                        continue
+                    if label and source_label(j, 1) != 1:
+                        stats["no_phishing_verdict"] += 1
+                        continue
+                    if not label and any(
+                        v.get("malicious") is True
+                        for v in j.get("verdicts", {}).values()
+                        if isinstance(v, dict)
+                    ):
+                        continue
+                    screenshot = get("/screenshots/" + uid + ".png")
+                    if not screenshot:
+                        continue
+                    visual = visual_features(screenshot)
+                    im = image_hash(screenshot)
+                    if any((im ^ h).bit_count() <= 4 for h in images):
+                        stats["near_image"] += 1
+                        continue
+                    dom = dom_features(markup, end)
+                    if stratum(dom["tag_count"]) != bucket:
+                        continue
+                    features = {
+                        m: vector(m, values)
+                        for m, values in {
+                            "url": url_features(start),
+                            "dom": dom,
+                            "visual": visual,
+                            "http": http_features(j),
+                        }.items()
+                    }
+                    folder = output / uid
+                    folder.mkdir()
+                    for name, data in [
+                        ("dom.html", html),
+                        ("result.json", raw),
+                        ("screenshot.png", screenshot),
+                    ]:
+                        (folder / name).write_bytes(data)
+                    fromhash = lambda data: hashlib.sha256(data).hexdigest()
+                    rows.append(
+                        {
+                            "schema": SCHEMA,
+                            "partition": "validation",
+                            "id": uid,
+                            "group": digest(registered_domain(end)),
+                            "label": label,
+                            "label_source": "urlscan_phishing_verdict"
+                            if label
+                            else "official_page_assumed_benign",
+                            "features": features,
+                            "stratum": bucket,
+                            "html_sha256": ch,
+                            "template_sha256": th,
+                            "image_sha256": fromhash(screenshot),
+                            "result_sha256": fromhash(raw),
+                            "captured_at": j["task"]["time"],
+                        }
+                    )
+                    images.append(im)
+                    domains.update(dh)
+                    templates.add(th)
+                    content.add(ch)
+                    counts[label] += 1
+                    print(
+                        "accepted counts",
+                        dict(counts),
+                        "requests",
+                        client.requests,
+                        flush=True,
+                    )
+                except (
+                    ValueError,
+                    KeyError,
+                    OSError,
+                    TypeError,
+                    AttributeError,
+                ) as exc:
+                    stats["failed_" + type(exc).__name__] += 1
+    except StopArchive as e:
+        stop = str(e)
+    finally:
+        (output / "records.jsonl").write_text(
+            "".join(json.dumps(r) + "\n" for r in rows)
+        )
+        (output / "receipt.json").write_text(
+            json.dumps(
+                {
+                    "window": WINDOW,
+                    "quotas": TARGET,
+                    "requests": client.requests,
+                    "counts": dict(counts),
+                    "screening": dict(stats),
+                    "queries": queries,
+                    "stop": stop,
+                },
+                indent=2,
+            )
+        )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="mode", required=True)
+    for cmd, names in [
+        ("index", ("old", "supplement", "output")),
+        ("collect", ("index", "output")),
+    ]:
+        q = sub.add_parser(cmd)
+        for name in names:
+            q.add_argument("--" + name, type=Path, required=True)
+    a = vars(p.parse_args())
+    mode = a.pop("mode")
+    if mode == "index":
+        make_index(**a)
+    else:
+        run(
+            **a,
+            client=Client(
+                os.environ.pop("URLSCAN_API_KEY", ""),
+                request_limit=LIMIT,
+                interval=1.5,
+                attempts=2,
+            ),
+        )

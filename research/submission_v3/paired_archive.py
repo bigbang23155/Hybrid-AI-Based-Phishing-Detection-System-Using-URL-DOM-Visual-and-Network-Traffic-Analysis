@@ -340,7 +340,19 @@ def read_index(index):
 
 def run(index, output, client):
     domains, content, templates, images, official_gov = read_index(index)
-    window = json.loads(index.read_text()).get("window", WINDOW)
+    config = json.loads(index.read_text())
+    general = config.get("protocol") == "journal-stratified-dev-v1"
+    window = config.get("window", WINDOW)
+    cells = Counter()
+    strata = ("simple", "middle", "complex")
+
+    def full(label):
+        return (
+            all(cells[label, level] >= 12 for level in strata)
+            if general
+            else counts[label] >= TARGET
+        )
+
     if window not in (WINDOW, "date:[2026-11-02 TO 2026-11-15]"):
         raise ValueError("unsupported window")
     output.mkdir(mode=0o700)
@@ -381,7 +393,26 @@ def run(index, output, client):
     try:
         negatives = []
         positives = []
-        if official_gov:
+        if general:
+            approved = sorted(official_gov, key=digest)
+            for i in range(0, len(approved), 60):
+                negatives.extend(
+                    search(
+                        "page.apexDomain:("
+                        + " OR ".join(approved[i : i + 60])
+                        + ") AND stats.requests:[1 TO 500]"
+                    )
+                )
+            for clause in (
+                "task.source:openphish",
+                "task.source:phishtank",
+                "task.tags:phishing",
+            ):
+                for lo, hi in ((1, 12), (13, 35), (36, 75), (76, 150), (151, 500)):
+                    positives.extend(
+                        search(f"{clause} AND stats.requests:[{lo} TO {hi}]")
+                    )
+        elif official_gov:
             ds = sorted(official_gov, key=digest)
             for i in range(0, len(ds), 60):
                 negatives.extend(
@@ -443,11 +474,11 @@ def run(index, output, client):
             return out
 
         for pair in zip_longest(order(negatives), order(positives)):
-            if (counts[0] if official_gov else min(counts[0], counts[1])) >= TARGET:
+            if full(0) and (full(1) if general or not official_gov else True):
                 stop = "quotas_reached"
                 break
             for label, h in enumerate(pair):
-                if h is None or counts[label] >= TARGET:
+                if h is None or full(label):
                     continue
                 uid = scan_id(h["_id"])
                 start = h["task"]["url"]
@@ -486,8 +517,13 @@ def run(index, output, client):
                     ):
                         stats["error_or_empty_page"] += 1
                         continue
-                    if (label == 0 and bucket != "simple") or (
-                        label == 1 and bucket != "complex"
+                    if (
+                        cells[label, bucket] >= 12
+                        if general
+                        else (
+                            (label == 0 and bucket != "simple")
+                            or (label == 1 and bucket != "complex")
+                        )
                     ):
                         stats["other_complexity"] += 1
                         continue
@@ -567,6 +603,7 @@ def run(index, output, client):
                     domains.update(dh)
                     templates.add(th)
                     content.add(ch)
+                    cells[label, bucket] += 1
                     counts[label] += 1
                     print(
                         "accepted counts",
@@ -596,6 +633,7 @@ def run(index, output, client):
                     "quotas": TARGET,
                     "requests": client.requests,
                     "counts": dict(counts),
+                    "strata_counts": {str(k): v for k, v in cells.items()},
                     "screening": dict(stats),
                     "queries": queries,
                     "stop": stop,

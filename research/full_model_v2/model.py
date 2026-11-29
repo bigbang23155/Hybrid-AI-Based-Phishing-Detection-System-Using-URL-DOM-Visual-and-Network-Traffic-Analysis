@@ -130,15 +130,17 @@ def run(rows,output):
   ledger += [{'id':train[i]['id'],'group':train[i]['group'],'fold':fold} for i in va]
   for combo,mods in COMBINATIONS.items():
    for fam in FAMILIES:
-    k=fam+'__'+combo;e=fit(a,mods,fam)
-    if e is None:raise ValueError('insufficient_training_fold:'+k)
-    oof.setdefault(k,np.full(len(train),np.nan))[va]=score(e,b)
-    fitlog.append({'fold':fold,'model':k,'fit_rows':e['fit_rows'],'group_overlap':0})
+    for old in (False,True):
+     k=('v1__' if old else '')+fam+'__'+combo;e=fit(a,mods,fam,old)
+     if e is None:raise ValueError('insufficient_training_fold:'+k)
+     oof.setdefault(k,np.full(len(train),np.nan))[va]=score(e,b)
+     fitlog.append({'fold':fold,'model':k,'fit_rows':e['fit_rows'],'group_overlap':0})
   print(json.dumps({'completed_inner_fold':fold}),flush=True)
  for combo,mods in COMBINATIONS.items():
   for fam in FAMILIES:
    k=fam+'__'+combo;entries[k]=fit(train,mods,fam);baseline[k]=fit(train,mods,fam,True)
- selected={c:min((f+'__'+c for f in FAMILIES),key=lambda k:(balanced_brier(y,oof[k]),k)) for c in COMBINATIONS}
+ entries.update({'v1__'+k:v for k,v in baseline.items()})
+ selected={c:min((prefix+f+'__'+c for prefix in ('','v1__') for f in FAMILIES),key=lambda k:(balanced_brier(y,oof[k]),k)) for c in COMBINATIONS}
  singles={m:selected[m] for m in MODS};p=np.array([oof[singles[m]] for m in MODS]).T;meta,weights=fusion_fit(y,p,groups)
  train_scores={m:p[:,i] for i,m in enumerate(MODS)};train_scores.update({c:oof[selected[c]] for c in ('url_dom','url_dom_visual','all_four')});train_scores['weighted_fusion']=weighted(p,weights)
  thresholds={k:threshold(y,v) for k,v in train_scores.items()};thresholds['stacked_fusion']=.5;thresholds['equal_fusion']=.5
@@ -146,7 +148,7 @@ def run(rows,output):
  values,_=outputs(bundle,val);vy=np.array([r['label'] for r in val]);complete=usable(val,MODS)
  if len(set(vy[complete]))<2:raise ValueError('common_validation_requires_both_classes')
  table=[]
- for version,es in [('baseline_v1_features',baseline),('extended_v2_features',entries)]:
+ for version,es in [('baseline_v1_features',baseline),('extended_v2_features',{k:v for k,v in entries.items() if not k.startswith('v1__')})]:
   for k,e in es.items():table.append({'model':k,'version':version,'cohort':'common_complete_validation','threshold':.5,**at(vy[complete],score(e,val)[complete])})
  policy_table=[{'model':k,'version':'selected_by_training_oof','cohort':'common_complete_validation','threshold':thresholds[k],**at(vy[complete],v[complete],thresholds[k])} for k,v in values.items()]
  # Select once on common validation F1, tie-breaking precision and smaller complexity.
@@ -174,7 +176,7 @@ def run(rows,output):
    if key in dmet:met[key]=dmet[key]
   stress.append({'pattern':label,'attempted':len(out),'abstained':sum(r['score'] is None for r in out),**met});rawstress += [dict(r,pattern=label) for r in out]
  pd.DataFrame(stress).to_csv(output/'missing_modality_comparison.csv',index=False);(output/'missing_modality_predictions.jsonl').write_text(''.join(json.dumps(r,allow_nan=False)+'\n' for r in rawstress))
- receipt={'schema':SCHEMA,'train_rows':len(train),'validation_rows':len(val),'common_complete_validation_rows':int(complete.sum()),'training_groups':len(set(groups)),'base_models_v2':len(entries),'matched_baseline_models':len(baseline),'inner_oof_fits':len(fitlog),'meta_models':1,'selected':bundle['selected'],'test_evaluations':0,'serialized_prediction_match':True,'input_sha256':__import__('hashlib').sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest(),'feature_counts':{m:len(v) for m,v in FEATURES.items()},'code_sha256':{p.name:sha(p) for p in Path(__file__).parent.glob('*.py')},'model_sha256':{p.name:sha(p) for p in (output/'models').glob('*.joblib')},'evaluation':'single development validation used for selection, not an unbiased final estimate','source_label_limitation':'provider assertions/official-page assumptions, not independent human adjudication'}
+ receipt={'schema':SCHEMA,'train_rows':len(train),'validation_rows':len(val),'common_complete_validation_rows':int(complete.sum()),'training_groups':len(set(groups)),'base_models_v2':sum(not k.startswith('v1__') for k in entries),'candidate_models_total':len(entries),'matched_baseline_models':len(baseline),'inner_oof_fits':len(fitlog),'meta_models':1,'selected':bundle['selected'],'test_evaluations':0,'serialized_prediction_match':True,'input_sha256':__import__('hashlib').sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest(),'feature_counts':{m:len(v) for m,v in FEATURES.items()},'code_sha256':{p.name:sha(p) for p in Path(__file__).parent.glob('*.py')},'model_sha256':{p.name:sha(p) for p in (output/'models').glob('*.joblib')},'evaluation':'single development validation used for selection, not an unbiased final estimate','source_label_limitation':'provider assertions/official-page assumptions, not independent human adjudication'}
  write_json(output/'receipt.json',receipt);return receipt
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--records',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();print(json.dumps(run([json.loads(s) for s in a.records.read_text().splitlines()],a.output)))

@@ -37,7 +37,7 @@ def render(run,out):
  rows=[json.loads(x) for x in (run/'predictions.jsonl').read_text().splitlines()];receipt=json.loads((run/'receipt.json').read_text())
  for r in rows:
   r.update({'input_scope':str(r.get('label_source'))+' / '+r['partition'],'family':r['selected_model'],'fusion':r['selected_model']+(' / missing-modality fallback' if r['fallback'] else ''),'available_modalities':list(r['individual_scores']),'untrained_modalities':[]})
- out.write_text(demo(rows,{'scope':'core-v2-development-validation-not-independent-test','trained_models':receipt['base_models_v2']+receipt['meta_models']}))
+ out.write_text(demo(rows,{'scope':'core-v2-development-validation-not-independent-test','trained_models':receipt.get('candidate_models_total',receipt['base_models_v2'])+receipt['meta_models']}))
 if __name__=='__main__':
  p=argparse.ArgumentParser();sub=p.add_subparsers(dest='command',required=True)
  q=sub.add_parser('predict');q.add_argument('--records',type=Path,required=True);q.add_argument('--bundle',type=Path,required=True);q.add_argument('--output',type=Path,required=True)

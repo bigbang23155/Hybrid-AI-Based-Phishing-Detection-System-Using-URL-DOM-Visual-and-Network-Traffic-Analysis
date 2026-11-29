@@ -19,7 +19,7 @@ No verdict, task source, tag, reputation or domain identity becomes a feature.
 
 The v1 and v2 feature models train on identical rows and evaluate on identical
 complete validation rows. Each single/early model is selected using training OOF
-class-balanced Brier. Thresholds are selected on training OOF only. Stacking is
+class-balanced Brier across both old and extended feature representations. Thresholds are selected on training OOF only. Stacking is
 fitted to base OOF outputs with modality masks, never base in-sample scores.
 Validation chooses the final inference policy; its score is consequently a
 selection score, not independent performance. The source-label holdout remains

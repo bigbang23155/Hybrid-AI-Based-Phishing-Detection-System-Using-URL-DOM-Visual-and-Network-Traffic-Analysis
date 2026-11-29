@@ -151,6 +151,19 @@ OFFICIAL = set(DOMAINS) | {
     "example.net",
     "info.cern.ch",
 }
+OFFICIAL.update(
+    """osc.gov nmb.gov nwtrb.gov ncpc.gov acfr.gov achp.gov usoge.gov
+nigc.gov sba.gov nhtsa.gov ntsb.gov fhfa.gov fiscaltreasury.gov treasurydirect.gov
+eeoc.gov fmcs.gov ftz.gov fcsm.gov fec.gov gpo.gov uscc.gov nepa.gov usda.gov
+fmc.gov pbgc.gov americorps.gov oshrc.gov usda.gov mspb.gov rrb.gov
+fema.gov medpac.gov uscis.gov nist.gov nrel.gov lbl.gov ornl.gov anl.gov
+sandia.gov pnnl.gov slac.stanford.edu fnal.gov usafa.edu usna.edu usma.edu
+ntia.gov nclis.gov mmc.gov hhs.gov va.gov cbp.gov tsa.gov doi.gov
+doleta.gov niaid.nih.gov energy.gov rockylinux.org almalinux.org
+opensuse.org kde.org gnome.org xfce.org haiku-os.org netbsd.org freepascal.org
+ocaml.org haskell.org racket-lang.org julialang.org elixir-lang.org erlang.org
+www.gnu.org mercurial-scm.org fossi-foundation.org openprinting.org kernelnewbies.org""".split()
+)
 LIMIT = 450
 TARGET = 12
 WINDOW = "date:[2026-10-30 TO 2026-11-29]"
@@ -160,7 +173,7 @@ class StopArchive(Exception):
     pass
 
 
-def make_index(old, supplement, output):
+def make_index(old, supplement, output, additional=None):
     domains, content, templates = exclusions(old, Path("."))
     images = []
     for directory in (old / "original_public_captures", old / "new_public_captures"):
@@ -178,6 +191,18 @@ def make_index(old, supplement, output):
         domains.add(r["domain_sha256"])
         content.add(r["html_sha256"])
         templates.add(r["template_sha256"])
+    if additional:
+        for line in (additional / "records.jsonl").read_text().splitlines():
+            r = json.loads(line)
+            folder = additional / scan_id(r["id"])
+            scan = json.loads((folder / "result.json").read_bytes())
+            domains.update(
+                digest(registered_domain(u))
+                for u in (scan["task"]["url"], scan["page"]["url"])
+            )
+            content.add(r["html_sha256"])
+            templates.add(r["template_sha256"])
+            images.append(image_hash((folder / "screenshot.png").read_bytes()))
     historical_domains = set()
     historical_content = set()
     historical_exclusions(Path("."), historical_domains, historical_content)
@@ -193,6 +218,7 @@ def make_index(old, supplement, output):
         json.dumps(
             {
                 "request": "frozen-development-challenge-20261129",
+                "window": "date:[2026-11-02 TO 2026-11-15]" if additional else WINDOW,
                 "sha256": hashlib.sha256(payload).hexdigest(),
                 "fingerprints_gzip_b64": base64.b64encode(payload).decode(),
             }
@@ -201,7 +227,7 @@ def make_index(old, supplement, output):
     )
 
 
-def run(index, output, client):
+def read_index(index):
     packet = json.loads(index.read_text())
     data = base64.b64decode(packet["fingerprints_gzip_b64"], validate=True)
     if hashlib.sha256(data).hexdigest() != packet["sha256"]:
@@ -212,6 +238,14 @@ def run(index, output, client):
     templates = set(entry["templates"])
     images = entry["images"]
     historical_exclusions(Path("."), domains, content)
+    return domains, content, templates, images
+
+
+def run(index, output, client):
+    domains, content, templates, images = read_index(index)
+    window = json.loads(index.read_text()).get("window", WINDOW)
+    if window not in (WINDOW, "date:[2026-11-02 TO 2026-11-15]"):
+        raise ValueError("unsupported window")
     output.mkdir(mode=0o700)
     stats = Counter()
     counts = Counter()
@@ -238,7 +272,7 @@ def run(index, output, client):
                 {
                     "q": q
                     + " AND task.visibility:public AND page.status:200 AND "
-                    + WINDOW,
+                    + window,
                     "size": 100,
                 }
             )
@@ -384,7 +418,6 @@ def run(index, output, client):
                         ("screenshot.png", screenshot),
                     ]:
                         (folder / name).write_bytes(data)
-                    fromhash = lambda data: hashlib.sha256(data).hexdigest()
                     rows.append(
                         {
                             "schema": SCHEMA,
@@ -399,8 +432,8 @@ def run(index, output, client):
                             "stratum": bucket,
                             "html_sha256": ch,
                             "template_sha256": th,
-                            "image_sha256": fromhash(screenshot),
-                            "result_sha256": fromhash(raw),
+                            "image_sha256": hashlib.sha256(screenshot).hexdigest(),
+                            "result_sha256": hashlib.sha256(raw).hexdigest(),
                             "captured_at": j["task"]["time"],
                         }
                     )
@@ -433,7 +466,7 @@ def run(index, output, client):
         (output / "receipt.json").write_text(
             json.dumps(
                 {
-                    "window": WINDOW,
+                    "window": window,
                     "quotas": TARGET,
                     "requests": client.requests,
                     "counts": dict(counts),
@@ -454,6 +487,8 @@ if __name__ == "__main__":
         ("collect", ("index", "output")),
     ]:
         q = sub.add_parser(cmd)
+        if cmd == "index":
+            q.add_argument("--additional", type=Path)
         for name in names:
             q.add_argument("--" + name, type=Path, required=True)
     a = vars(p.parse_args())

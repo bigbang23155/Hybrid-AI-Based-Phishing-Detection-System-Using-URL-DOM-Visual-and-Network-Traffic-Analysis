@@ -1,0 +1,20 @@
+[
+  {
+    "viewport": "desktop",
+    "sample_count": 1,
+    "modality_rows": 4,
+    "download_verified": true,
+    "external_requests": 0,
+    "js_errors": 0,
+    "overflow": false
+  },
+  {
+    "viewport": "mobile",
+    "sample_count": 1,
+    "modality_rows": 4,
+    "download_verified": true,
+    "external_requests": 0,
+    "js_errors": 0,
+    "overflow": false
+  }
+]

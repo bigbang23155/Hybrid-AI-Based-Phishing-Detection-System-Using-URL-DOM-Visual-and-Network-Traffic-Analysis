@@ -1,10 +1,11 @@
 {
   "rows": 28,
+  "paired_complete_case_rows": 0,
   "groups": 26,
   "folds": 4,
   "seed": 4940429,
-  "fits": 48,
-  "oof_scores": 448,
+  "fits": 72,
+  "oof_scores": 672,
   "test_evaluations": 0,
   "used_for_final_model_selection": false,
   "limitations": [

@@ -1,0 +1,38 @@
+{
+  "training_code_commit": "77e8c0f329db8a7c6a10d03497b277ee02b323e6",
+  "date_America_Chicago": "2026-11-28",
+  "fitting_environment": "local Python 3.12 executor",
+  "acquisition_environment": "GitHub Actions ubuntu-24.04",
+  "core_ci_run": 46215832888,
+  "foundation_ci_run": 46215832929,
+  "cloud_acquisition_runs": [
+    46213575890,
+    46214364884
+  ],
+  "core_ci_status": "success",
+  "foundation_ci_status": "success",
+  "demo_browser_check": "synthetic software template on desktop/mobile; real model endpoint and saved data separately checked",
+  "frozen_file_hashes_verified": 75,
+  "model_files_hash_verified": 148,
+  "integrated_train_rows": 43,
+  "manual_unique_fit_rows": 28,
+  "source_asserted_rows": 15,
+  "paired_four_modality_rows": 14,
+  "final_models": 42,
+  "manual_models": 18,
+  "source_oof_fits": 168,
+  "manual_oof_fits": 72,
+  "missingness_oof_fits": 28,
+  "missingness_predictions": 224,
+  "test_evaluations": 0,
+  "new_independent_test": "not_created",
+  "source_oof_downstream_model_selection": true,
+  "source_oof_receipt_note": "used_for_final_model_selection=false in the original CV receipt describes the CV command only; select subsequently used these scores. See final_run/selection_receipt.json. The generic reviewer limitation in that receipt applies to manual data; source labels are provider assertions, not human review.",
+  "default_family": "hist_gradient_boosting",
+  "score_calibration": "not_calibrated",
+  "input_sha256": {
+    "manual_records.jsonl": "796e4f8dd40170e3ac7d41d41271da7aa6028299356fe64c93547540170bbc6b",
+    "source_cohort/development.jsonl": "f640e07e1d249c63761b8e86af659a40436387976526e36a64ec809354dce2d3",
+    "integrated_cohort/development.jsonl": "aeff516221b6ffffc24bacc770935d968cfdad24c848e226cb8e3f84f3357582"
+  }
+}

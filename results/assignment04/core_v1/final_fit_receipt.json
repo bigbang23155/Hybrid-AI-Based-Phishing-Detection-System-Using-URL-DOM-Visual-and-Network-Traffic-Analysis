@@ -1,0 +1,323 @@
+{
+  "finished_at_utc": "2026-11-29T02:27:42.034937+00:00",
+  "input_records_sha256": "e7c8d1c5da191d74e7fe5cf08739209788f3a46d49c2ebb0a400db31d3bc2821",
+  "implementation_sha256": {
+    "checkpoint.py": "4e3721da8db68a66764137f998ec1512f5107a36441ca9753f1a8d74ba8e8bb9",
+    "demo_qa.py": "b58c517c1e7a250de55ad4a88db4c563cf9016e0505e25c5d208f3eb087ef216",
+    "select.py": "64f410a4dac810b1be6b39543803c5735e3b59178cdd2eaafc4d77b40fc51ff4",
+    "intake.py": "938bd2ceaea5989eb14f39814686059a6360a1075a5e822576202cf8725aa41a",
+    "test_acquire.py": "3ca14f980d8e260434c76e6cfd2eadc700311997569955e58d29f8d006a95897",
+    "acquire.py": "3dc1604c7f9aeaa4bd26f95848a1cddcd1d268e573d3eaa34f478791c100a751",
+    "test_checkpoint.py": "67ee04678bab0ddbe976c3dc81e07d0871590d72cab5bc7860ed3f763d0ea52e",
+    "prepare.py": "3693a78c92a0873e20b02f9537433b0cbee2997b120103e6814027d3be73742c",
+    "server.py": "41df802792d8f5a0fe4850686945cd55d002c8ea6f51bddc818bd7d2a688a7cf",
+    "oof_stress.py": "0fba9b557509bcd05dd15d7a504cb4671d3082ee23a78cd6363c4a1007a312ed",
+    "test_core.py": "0322febed24ad42130c9ea7cd17ed02571ee4c286a12fd05b4f023862e3d50d7",
+    "cli.py": "9b0e1b4627e6f13fa465947d2f0c2bf09fa6c206688f0035e92e458074045e0e",
+    "split.py": "08d99439bff48fa8331de949b92971d200cf1df2764cc4b59f0499802ce76ada",
+    "crossvalidate.py": "f7ffba5f06d8b0f18ed6915f6885a1319b7ef483740c7b04dbbb0561c6ddba88",
+    "__init__.py": "ba888e6ecdde13cdf40ccbc24bf7ab2ecdab83b9d3d423bcbba1acaa0e3b3976",
+    "merge_captures.py": "efde4d4ecaf0a7e6cd989285ecc432b2735030d0570f8473e7f8a84914d17480",
+    "test_split.py": "4efbd1e8bf9898533d49dcfd809eb9d909d81bb964b09b8eea6b47846e66f43e",
+    "test_server.py": "4e69cc98c24862086fb447a045a2e1e7e0df0fced03e98d231cfeefdd8785aa7",
+    "core.py": "df249bed7624d0d5d296e6ece84fa2c5b06d917e5b3e9d213db88a9da73b48a7",
+    "stress.py": "c956847efc747e98051011ecab2f8f0b10900ae65f3652f650911cf490d07119"
+  },
+  "package_versions": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.2",
+    "Pillow": "13.0.0",
+    "joblib": "1.5.2",
+    "tldextract": "5.3.0"
+  },
+  "schema": "core-multimodal-v1",
+  "scope": "manual_plus_public_source_development_pilot",
+  "train_rows": 43,
+  "validation_rows": 0,
+  "paired_four_modality_validation_rows": 0,
+  "trained_models": 42,
+  "model_status": [
+    {
+      "model": "logistic_regression__url",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "random_forest__url",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "extra_trees__url",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "hist_gradient_boosting__url",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "rbf_svm__url",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "knn__url",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "logistic_regression__dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "random_forest__dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "extra_trees__dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "hist_gradient_boosting__dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "rbf_svm__dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "knn__dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "logistic_regression__visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "random_forest__visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "extra_trees__visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "hist_gradient_boosting__visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "rbf_svm__visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "knn__visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "logistic_regression__http",
+      "status": "trained",
+      "fit_rows": 15
+    },
+    {
+      "model": "random_forest__http",
+      "status": "trained",
+      "fit_rows": 15
+    },
+    {
+      "model": "extra_trees__http",
+      "status": "trained",
+      "fit_rows": 15
+    },
+    {
+      "model": "hist_gradient_boosting__http",
+      "status": "trained",
+      "fit_rows": 15
+    },
+    {
+      "model": "rbf_svm__http",
+      "status": "trained",
+      "fit_rows": 15
+    },
+    {
+      "model": "knn__http",
+      "status": "trained",
+      "fit_rows": 15
+    },
+    {
+      "model": "logistic_regression__url_dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "random_forest__url_dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "extra_trees__url_dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "hist_gradient_boosting__url_dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "rbf_svm__url_dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "knn__url_dom",
+      "status": "trained",
+      "fit_rows": 43
+    },
+    {
+      "model": "logistic_regression__url_dom_visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "random_forest__url_dom_visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "extra_trees__url_dom_visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "hist_gradient_boosting__url_dom_visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "rbf_svm__url_dom_visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "knn__url_dom_visual",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "logistic_regression__all_four",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "random_forest__all_four",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "extra_trees__all_four",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "hist_gradient_boosting__all_four",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "rbf_svm__all_four",
+      "status": "trained",
+      "fit_rows": 14
+    },
+    {
+      "model": "knn__all_four",
+      "status": "trained",
+      "fit_rows": 14
+    }
+  ],
+  "selected_family": "hist_gradient_boosting",
+  "selection": "source_development_grouped_oof_all_four_f1",
+  "seed": 4940429,
+  "threshold": 0.5,
+  "test_evaluations": 0,
+  "serialization_verified": true,
+  "models_sha256": {
+    "random_forest__url_dom_visual.joblib": "c0de2c11dba3a89e98edf23ee60cfdb73d197de7f54c94f408761ba9aeec8fef",
+    "hist_gradient_boosting__url_dom.joblib": "f9df9f837c52cd4da6f35bc6f3316a7d6f51d44b69bedca63a412cc1e73cb819",
+    "hist_gradient_boosting__url_dom_visual.joblib": "1677fa4f17c14fad78611ab3afac6d3a5e1351becb6fcd917f54661c4520363d",
+    "rbf_svm__url_dom_visual.joblib": "606eb492fbff0686ccab10a9242cb59530cb86961b7b456a5a3d1de6ddd45f50",
+    "knn__visual.joblib": "d68da01f0cb09dc4cedcc2f73956d108bc8a3f1f394224859181b04bb3ebebd2",
+    "hist_gradient_boosting__all_four.joblib": "3f72f4520840df52fceccfd901877bc3d5b769636c15462c0b428d1d1a4cec1d",
+    "extra_trees__url.joblib": "7515cc589378f9f5181b8a4664fe51365d3e009c7a74a004c52a99a7a0ca589a",
+    "rbf_svm__visual.joblib": "b0f029f42f60846e351cacba52eed77b13d2c44b2b7ad7cdd5dffbb3d1c37364",
+    "logistic_regression__all_four.joblib": "558fe5e71d4644d85c561d52b68e7bfd417e43463bc2b653504a0988df66ac17",
+    "rbf_svm__dom.joblib": "f28f7d17e0e3fd674a2a73cb5f06e65347638310c453c69118cafa61c3d4230d",
+    "knn__dom.joblib": "60d0bceb74905f156301f4a23faa415d831fc2bad50cf1a1b1fdf0d9d1b0b445",
+    "logistic_regression__url_dom_visual.joblib": "3869f96521791e4628249fa1070414c37e82850cb7742de2d792d84923da9ee1",
+    "rbf_svm__url_dom.joblib": "c5c98d7bee3a295998276be8fd70dc48e7abee6061c237d71be3201076e156e9",
+    "logistic_regression__http.joblib": "4ff04a4457565a1080a84a570582bfd0fda73e538bc77653f96ff5239befd627",
+    "rbf_svm__http.joblib": "446ad9e80175e16d3a5eb0b46a3d81a59b7891929c395d7a45c83aafd33a502e",
+    "extra_trees__dom.joblib": "1cdc7e4ee49ef27daa9e1441f5b920124d47abc27ca0af310f63ed8e3f54d386",
+    "extra_trees__url_dom_visual.joblib": "ff1ca8c418825fb3a41827e226610a359774987725be35503fcbe3638141bae2",
+    "random_forest__visual.joblib": "91bd0e385712368442d74cd3f5929222c63ba3c6162a2a59872488a3902c3961",
+    "logistic_regression__url_dom.joblib": "9e06ad091862d508839e2ea828028be7036e30fab62965c56dfdebda8839747b",
+    "bundle.joblib": "145216c022a55349537b1e5b7dc13351d479c30956b87329e0865abbbbff8d0e",
+    "rbf_svm__all_four.joblib": "90bae980c7ec81a8217e6a727720b5dc31d69f018d1fc12dc873f86c30cc54d3",
+    "logistic_regression__visual.joblib": "ff9e3656e241e54120a3ab8fb30ee73534725f1bbb371d49b2aac013997ead23",
+    "extra_trees__all_four.joblib": "06abb3a5af93dc9482af696a6db746c9e29ca712e1077ae9c8624c87690b969e",
+    "knn__http.joblib": "160f761f9ef693d8c909f81a14852c89d389344f4cf04713701d9d3f7a91f2a6",
+    "logistic_regression__url.joblib": "8d23fd94376851b662c7c291384b57261e78a8beff0d2c22c3df5cab1c6b2e51",
+    "extra_trees__url_dom.joblib": "b3ec065a539a7bc674a1c10ad823e1496d6317d1a9d82f949cd7a09c0af8d298",
+    "rbf_svm__url.joblib": "d231e103705b29363ee26ce5ddd84ddff7c56a66ae29229c1cc9c3c37d69d5f9",
+    "random_forest__dom.joblib": "3630112c39a729fcdaf3f783901d549e1751b931dd6c20cafd9f0f97ff437a09",
+    "knn__url_dom_visual.joblib": "53ac7c65cbdc502a8a550fd3682521b5f99385383b04805bb6404e9d64dea110",
+    "hist_gradient_boosting__dom.joblib": "7c46583252b6ee7eaaec3362cba86b6955617c1cdd4da6e7eb003ebb1d7a449a",
+    "extra_trees__http.joblib": "89250589e98fd9300f07cb041b9d684784e6c8ba3d5d552297c87bc4bb8c4dfc",
+    "logistic_regression__dom.joblib": "487ae342eb2c38470a044d2eeea6d6be7fadd3e4a4f2dd974d8e59eacd56530b",
+    "random_forest__url.joblib": "436f77ac532946dc9d46de70b61fb3a059789ae1fab5f7d299f807fc65c1aa41",
+    "knn__url_dom.joblib": "769490f697d3a3d3bbd6567725e59944253a010d1970648a2fa69dc7d2f66d8e",
+    "knn__url.joblib": "88c805d6c7437315ba1210090d7110d3234ad17921987c07ae34861b01585504",
+    "random_forest__all_four.joblib": "18c490294ae30d288d6e2cc19e6360a1c7fdc0abcd41090f6931b3e23a0f00bb",
+    "hist_gradient_boosting__visual.joblib": "94f9aaab204c3083297f1bb8fa19c1d0caf431ede8fd404069ee3eb89de76937",
+    "hist_gradient_boosting__http.joblib": "6276e04fe6e39b4fd1a09dfbb3c9ed8c704acc57f7b194755682cb7da11f82ae",
+    "knn__all_four.joblib": "605199b694c2e0fb4625872bae0bee9f731ed78db449979449a392d9bff36957",
+    "random_forest__url_dom.joblib": "118205f6e1d913460169171d2ca14f8df9473155a1af114167523c1b5218656b",
+    "hist_gradient_boosting__url.joblib": "770c3ccbfd8e34ff9df571eda4f0ca3abae45de218f3976cbacb69f5547ccbcb",
+    "extra_trees__visual.joblib": "0b6a20e8ab50439cac71026bda5bc53a47542e2b0c2d58a6589a8bd0ef2fbcd5",
+    "random_forest__http.joblib": "fd8c002d0be61efd669ea81520ce9c28c77ebe2955bc4501ed8b3637e51a6655"
+  },
+  "limitations": [
+    "Source assertions and assisted human review labels are not independent adjudication.",
+    "Small selected cohort; validation scores are exploratory, not generalization evidence.",
+    "HTTP metadata, not packet captures. No calibrated probability or zero-day claim.",
+    "No trained model is created for an entirely unavailable modality."
+  ],
+  "selection_receipt": {
+    "comparison_sha256": "a172d1ba1de602cbf1338756883aa869cbbb8e16ad6e5b43aa86d0bd6e80d44f",
+    "selected_family": "hist_gradient_boosting",
+    "selected_model": "hist_gradient_boosting__all_four",
+    "common_oof_rows": 14,
+    "development_oof_f1_used_for_selection": 1.0,
+    "unbiased_performance_estimate": false,
+    "new_fit_performed": false,
+    "test_evaluations": 0,
+    "input_bundle_sha256": "e0790a108eb27eaa069256094214d9ad1872573f54233ae42dc8f4f36b01b818",
+    "selection_code_sha256": "64f410a4dac810b1be6b39543803c5735e3b59178cdd2eaafc4d77b40fc51ff4",
+    "reason": "Core all-four prototype selection; independent confirmation still required.",
+    "serialization_verified": true
+  }
+}

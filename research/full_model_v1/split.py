@@ -17,7 +17,7 @@ def grouped_split(rows,output,*,force_train_ids=()):
     def union(i,j):parent[find(i)]=find(j)
     keys={}
     for i,r in enumerate(rows):
-        for kind in ('domain','submitted_domain','html_sha256','image_sha256','template_sha256'):
+        for kind in ('domain','submitted_domain','html_sha256','image_sha256','template_sha256','historical_group'):
             value=r.get(kind)
             if not value:continue
             key=('domain' if kind=='submitted_domain' else kind,value)

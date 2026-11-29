@@ -25,7 +25,7 @@ def manual(root,reviews,snapshots):
     for r in rows:
         url=r['url_defanged'].replace('hxxps://','https://',1).replace('hxxp://','http://',1)
         features=blank();features['url']=vector('url',extract_features(url));features['dom']=vector('dom',extract_dom_features((snapshots/r['snapshot_file']).read_text(),url))
-        result.append({'schema':SCHEMA,'id':r['review_id'],'group':r['original_group'],
+        result.append({'schema':SCHEMA,'id':r['review_id'],'group':r['original_group'],'historical_group':r['original_group'],
             'partition':'train' if r['review_id'] in selected else 'held',
             'label':int(r['pilot_label']) if r['review_id'] in selected else None,
             'label_source':'single-human-assisted-pilot-v1','features':features,

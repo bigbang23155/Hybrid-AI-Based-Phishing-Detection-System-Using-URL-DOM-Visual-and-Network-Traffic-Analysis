@@ -14,6 +14,8 @@ from research.submission_v3.pipeline import read_rows
 from .model import get_scores, inference_rows, matrix
 from .predict import record
 from .public_fit import SPECS, scores
+from .visual_complement import augmented
+from .visual_replication import matrix as visual_matrix
 
 
 def verified(folder, filename, manifest="manifest.json"):
@@ -24,10 +26,11 @@ def verified(folder, filename, manifest="manifest.json"):
     return joblib.load(path), info["weights_sha256"]
 
 
-def emit_scores(rows, static, native=None, blend=None, lexical=None):
+def emit_scores(rows, static, native=None, blend=None, lexical=None, visual=None, visual_margin=False):
     sr, ss = verified(static, "static_heads.joblib")
     nr, ns = verified(native / "model", "heads.joblib") if native else (None, None)
     lx, _ = verified(lexical, "url_only.joblib") if lexical else (None, None)
+    image_heads, _ = verified(visual, "visual_models.joblib") if visual else (None, None)
     recipe = json.loads((blend / "policy.json").read_bytes()) if blend else None
     if recipe and (ss != recipe["static_sha256"] or ns != recipe["native_sha256"]):
         raise ValueError("policy refers to different component weights")
@@ -102,6 +105,21 @@ def emit_scores(rows, static, native=None, blend=None, lexical=None):
                         recipe["thresholds"]["cross_source_fusion"],
                     )
                     recommended = "cross_source_fusion"
+        if image_heads and has["visual"]:
+            for name, (head, threshold) in image_heads.items():
+                if name == "url_visual" and not has["url"]:
+                    continue
+                value = head.predict_proba(visual_matrix([r], name))[0, 1]
+                add("multisource_" + name, value, threshold)
+            if recommended not in result or recommended == "native_visual":
+                recommended = "multisource_visual"
+            if "cross_source_fusion" in result:
+                base = result["cross_source_fusion"]
+                image = result["multisource_visual"]
+                margin = augmented(base["score"], base["threshold"], image["score"], image["threshold"])
+                add("source_fusion_plus_visual_margin", margin, 0.0)
+                if visual_margin:
+                    recommended = "source_fusion_plus_visual_margin"
         yield {
             "id": r.get("id"),
             "available": has,
@@ -121,17 +139,21 @@ if __name__ == "__main__":
     p.add_argument("--native", type=Path)
     p.add_argument("--blend", type=Path)
     p.add_argument("--lexical", type=Path)
+    p.add_argument("--visual", type=Path)
+    p.add_argument("--visual-margin", action="store_true")
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
     if a.html and not a.url:
         p.error("--html requires --url")
     if a.blend and not a.native:
         p.error("--blend requires the corresponding --native model")
+    if a.visual_margin and not (a.blend and a.visual):
+        p.error("--visual-margin requires both --blend and --visual")
     rows = (
         read_rows(a.records)
         if a.records
         else [record(a.url, a.html.read_text() if a.html else None, a.capture)]
     )
     with a.output.open("x") as f:
-        for item in emit_scores(rows, a.static, a.native, a.blend, a.lexical):
+        for item in emit_scores(rows, a.static, a.native, a.blend, a.lexical, a.visual, a.visual_margin):
             f.write(json.dumps(item, allow_nan=False) + "\n")

@@ -20,6 +20,7 @@ def run(root):
     lexical = root / "lexical"
     blend = root / "blend"
     checks = {}
+    http_rows = pd.read_csv(root / "http/predictions.csv")
     audit = pd.read_csv(root / "visual_complement/predictions.csv")
     for kind, folder in [
         ("homepage", root / "homepage"),
@@ -28,7 +29,7 @@ def run(root):
         source = read_rows(folder / "control_features.jsonl")
         got = {
             r["id"]: r
-            for r in emit_scores(source, static, temporal, blend, lexical, visual, True)
+            for r in emit_scores(source, static, temporal, blend, lexical, visual, True, root / "http")
         }
         rows = audit[
             (audit.model == "source_fusion_plus_visual_margin") & audit.case.isin(got)
@@ -43,6 +44,12 @@ def run(root):
                 or abs(head["score"] - item.score) > 1e-10
             ):
                 raise ValueError("full replay mismatch")
+        chosen = http_rows[(http_rows.model == "selected_http") & http_rows.id.isin(got)]
+        for item in chosen.itertuples():
+            a = got[item.id]["models"]["selected_http"]
+            if a["prediction"] != item.prediction or abs(a["score"] - item.score) > 1e-10:
+                raise ValueError("HTTP policy replay mismatch")
+        checks[kind + "_http"] = len(chosen)
         checks[kind] = len(rows)
     old = pd.read_csv(lexical / "predictions.csv")
     want = old[old.model == "multisource_url"].iloc[0]

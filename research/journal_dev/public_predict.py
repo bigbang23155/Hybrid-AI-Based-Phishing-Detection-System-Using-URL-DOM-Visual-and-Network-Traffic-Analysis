@@ -11,6 +11,7 @@ from research.full_model_v2.model import usable, validate
 from research.full_model_v2.prepare import SCHEMA
 from research.submission_v3.pipeline import read_rows
 
+from .http_selection import probability as http_probability
 from .model import get_scores, inference_rows, matrix
 from .predict import record
 from .public_fit import SPECS, scores
@@ -34,6 +35,7 @@ def emit_scores(
     lexical=None,
     visual=None,
     visual_margin=False,
+    http_policy=None,
 ):
     sr, ss = verified(static, "static_heads.joblib")
     nr, ns = verified(native / "model", "heads.joblib") if native else (None, None)
@@ -44,6 +46,9 @@ def emit_scores(
     recipe = json.loads((blend / "policy.json").read_bytes()) if blend else None
     if recipe and (ss != recipe["static_sha256"] or ns != recipe["native_sha256"]):
         raise ValueError("policy refers to different component weights")
+    http = json.loads((http_policy / "http_policy.json").read_bytes()) if http_policy else None
+    if http and ns != http["native_weights_sha256"]:
+        raise ValueError("HTTP policy refers to different native weights")
     inputs = [dict(r, schema=r.get("schema", SCHEMA)) for r in inference_rows(rows)]
     validate(inputs)
     for r in inputs:
@@ -115,6 +120,13 @@ def emit_scores(
                         recipe["thresholds"]["cross_source_fusion"],
                     )
                     recommended = "cross_source_fusion"
+        if http and has["http"] and (
+            "net" in r or not any("54" in key for key in http["components"])
+        ):
+            value = http_probability(nr, [r], http["components"])[0]
+            add("selected_http", value, http["training_cut"])
+            if recommended not in result or recommended in ("native_http20", "native_http42", "native_http54"):
+                recommended = "selected_http"
         if image_heads and has["visual"]:
             for name, (head, threshold) in image_heads.items():
                 if name == "url_visual" and not has["url"]:
@@ -155,6 +167,7 @@ if __name__ == "__main__":
     p.add_argument("--lexical", type=Path)
     p.add_argument("--visual", type=Path)
     p.add_argument("--visual-margin", action="store_true")
+    p.add_argument("--http-policy", type=Path)
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
     if a.html and not a.url:
@@ -163,6 +176,8 @@ if __name__ == "__main__":
         p.error("--blend requires the corresponding --native model")
     if a.visual_margin and not (a.blend and a.visual):
         p.error("--visual-margin requires both --blend and --visual")
+    if a.http_policy and not a.native:
+        p.error("--http-policy requires --native")
     rows = (
         read_rows(a.records)
         if a.records
@@ -170,6 +185,6 @@ if __name__ == "__main__":
     )
     with a.output.open("x") as f:
         for item in emit_scores(
-            rows, a.static, a.native, a.blend, a.lexical, a.visual, a.visual_margin
+            rows, a.static, a.native, a.blend, a.lexical, a.visual, a.visual_margin, a.http_policy
         ):
             f.write(json.dumps(item, allow_nan=False) + "\n")

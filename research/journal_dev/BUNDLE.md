@@ -16,9 +16,15 @@ The study directories contain public-source research models, frozen cutoffs, fea
 Use Python 3.12 in the project repository. Set `PYTHONPATH=src:.`. Install `research/journal_dev/requirements.txt`. The following command assumes the unpacked ZIP is at `$RUN`.
 
 ```bash
-python -m research.journal_dev.public_predict --static "$RUN/static" --native "$RUN/temporal" --blend "$RUN/blend" --lexical "$RUN/lexical" --visual "$RUN/visual" --records "$RUN/temporal/validation.jsonl" --output replay.jsonl
+python -m research.journal_dev.public_predict --static "$RUN/static" --native "$RUN/temporal" --blend "$RUN/blend" --lexical "$RUN/lexical" --visual "$RUN/visual" --http-policy "$RUN/http" --records "$RUN/temporal/validation.jsonl" --output replay.jsonl
 ```
 
 The source-fusion score is the default full-capture output for the supplied blend. The optional `--visual-margin` switch selects the pre-registered signed-margin comparator. On URL-only input, passing `--lexical` selects the multisource URL model. Passing `--capture` accepts a saved same-scan evidence directory. Passing `--url` with an optional saved `--html` enables offline feature extraction.
+
+Use the existing project evidence key to open the separate blinded reviewer packet locally.
+
+```bash
+python -m research.urlscan_v1.secure_store decrypt --input blinded-review.enc --private-key "$EVIDENCE_KEY_PATH" --output blind-review
+```
 
 The earlier laboratory comparison on 433 domains used additional private historical near-template checks. Its receipt and aggregate comparison are separate from these downloadable public fits. Its weights are identified by the fingerprint in `lab_model_fingerprint.json`. The blinded reviewer package and encrypted raw evidence are separate. Publisher and platform labels are provisional. The hard-page challenges estimate class-specific errors on enriched samples.

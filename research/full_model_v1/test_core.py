@@ -51,7 +51,7 @@ class CoreTests(unittest.TestCase):
         for x in r[12:]:x['partition']='validation'
         with tempfile.TemporaryDirectory() as td:
             receipt=run(r,Path(td)/'out','SYNTHETIC_SOFTWARE_CHECK_ONLY')
-            self.assertEqual(receipt['trained_models'],28)
+            self.assertEqual(receipt['trained_models'],len(FAMILIES)*len(COMBINATIONS))
             self.assertEqual(receipt['paired_four_modality_validation_rows'],8)
             self.assertTrue(receipt['serialization_verified'])
     def test_metrics_confusion(self):

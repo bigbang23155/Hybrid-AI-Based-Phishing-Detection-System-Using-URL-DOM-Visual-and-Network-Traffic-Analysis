@@ -6,6 +6,8 @@ import joblib
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier, HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
@@ -21,7 +23,7 @@ FEATURES={'url':list(FEATURE_NAMES),'dom':list(DOM_FEATURE_NAMES),'visual':list(
 COMBINATIONS={'url':('url',),'dom':('dom',),'visual':('visual',),'http':('http',),
               'url_dom':('url','dom'),'url_dom_visual':('url','dom','visual'),
               'all_four':('url','dom','visual','http')}
-FAMILIES=('logistic_regression','random_forest','extra_trees','hist_gradient_boosting')
+FAMILIES=('logistic_regression','random_forest','extra_trees','hist_gradient_boosting','rbf_svm','knn')
 
 def write_json(path,obj):path.write_text(json.dumps(obj,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -49,6 +51,8 @@ def make_model(family):
     elif family=='random_forest':model=RandomForestClassifier(n_estimators=200,max_depth=8,min_samples_leaf=2,class_weight='balanced',random_state=SEED,n_jobs=2)
     elif family=='extra_trees':model=ExtraTreesClassifier(n_estimators=200,max_depth=8,min_samples_leaf=2,class_weight='balanced',random_state=SEED,n_jobs=2)
     elif family=='hist_gradient_boosting':model=HistGradientBoostingClassifier(max_iter=100,max_leaf_nodes=7,min_samples_leaf=3,l2_regularization=2,early_stopping=False,class_weight='balanced',random_state=SEED)
+    elif family=='rbf_svm':model=SVC(C=1.0,kernel='rbf',gamma='scale',class_weight='balanced',probability=True,random_state=SEED)
+    elif family=='knn':model=KNeighborsClassifier(n_neighbors=3,weights='distance',algorithm='brute')
     else:raise ValueError('unknown_model_family')
     # Unobserved training columns are removed before the pipeline. Missingness
     # indicators only describe columns that contain missing values in training.

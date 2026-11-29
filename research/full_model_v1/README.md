@@ -27,7 +27,7 @@ Schema `core-multimodal-v1`: URL18, DOM23, Visual104 and HTTP20 = 165 fields.
 The Visual descriptor and HTTP definitions come from the existing A04 registry.
 No provider verdict, tag, domain string, ID or label-source field enters a model.
 
-Fixed seed 4940429; fixed threshold 0.5; four candidates:
+Fixed seed 4940429; fixed threshold 0.5; six candidates:
 
 | Family | Main settings |
 |---|---|
@@ -35,6 +35,8 @@ Fixed seed 4940429; fixed threshold 0.5; four candidates:
 | Random forest | 200 trees; depth=8; leaf>=2; balanced weights |
 | Extra Trees | 200 trees; depth=8; leaf>=2; balanced weights |
 | HistGradientBoosting | 100 iterations; 7 leaves; leaf>=3; L2=2; balanced weights; no internal early stopping |
+| RBF SVM | C=1; gamma=scale; balanced weights; libsvm training-only probability fit; fixed seed |
+| k-nearest neighbors | k=3; distance weights; Euclidean distance |
 
 Combinations: URL, DOM, Visual, HTTP, URL+DOM, URL+DOM+Visual, all four.
 A combination trains only on rows where each requested modality is observed and

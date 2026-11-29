@@ -1,0 +1,20 @@
+{
+  "rows": 202,
+  "source_rows": 174,
+  "manual_fit_rows": 28,
+  "complete": 165,
+  "labels": {
+    "0": 108,
+    "1": 94
+  },
+  "domains_by_class": {
+    "0": 99,
+    "1": 71
+  },
+  "inner_pages_by_class": {
+    "0": 25,
+    "1": 45
+  },
+  "unknown_campaign_overlap": "not ruled out",
+  "test_evaluations": 0
+}

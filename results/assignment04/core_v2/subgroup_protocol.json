@@ -1,0 +1,10 @@
+{
+  "tag_cutoffs_training_only": [
+    199.5,
+    1055.0
+  ],
+  "training_rows_used": 147,
+  "validation_only": true,
+  "test_evaluations": 0,
+  "small_cells_are_descriptive_not_precise_estimates": true
+}

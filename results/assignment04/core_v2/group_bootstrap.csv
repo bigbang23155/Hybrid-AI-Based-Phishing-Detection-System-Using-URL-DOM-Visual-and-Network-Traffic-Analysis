@@ -1,0 +1,11 @@
+model,paired_rows,groups,f1,bootstrap_f1_low,bootstrap_f1_high,bootstrap_samples,interpretation
+all_four,24,17,0.9333333333333333,0.709873949579832,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+dom,24,17,1.0,1.0,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+equal_fusion,24,17,0.967741935483871,0.8421052631578947,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+http,24,17,0.9375,0.7619047619047619,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+stacked_fusion,24,17,0.967741935483871,0.8421052631578947,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+url,24,17,0.8888888888888888,0.5,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+url_dom,24,17,0.967741935483871,0.8446428571428571,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+url_dom_visual,24,17,0.875,0.5714285714285714,0.9750156347717323,500,conditional development uncertainty; selection bias and source-label error not covered
+visual,24,17,0.9333333333333333,0.709873949579832,1.0,500,conditional development uncertainty; selection bias and source-label error not covered
+weighted_fusion,24,17,0.967741935483871,0.8421052631578947,1.0,500,conditional development uncertainty; selection bias and source-label error not covered

@@ -90,6 +90,7 @@ jobs:
           cp docs/assignment04/journal_development.md "$root/lab_checkpoint.md"
           cp results/journal_dev/verified_development.csv "$root/lab_verified_development.csv"
           cp results/journal_dev/refined_freeze.json "$root/lab_model_fingerprint.json"
+          python -m research.journal_dev.http_selection --native "$root/temporal" --negative "$root/homepage" --positive "$root/complex" --output "$root/http"
           python -m research.journal_dev.visual_complement --visual "$root/visual" --negative "$root/homepage" --positive "$root/complex" --output "$root/visual_complement"
           python -m research.journal_dev.bundle_check "$root"
       - uses: actions/upload-artifact@v4

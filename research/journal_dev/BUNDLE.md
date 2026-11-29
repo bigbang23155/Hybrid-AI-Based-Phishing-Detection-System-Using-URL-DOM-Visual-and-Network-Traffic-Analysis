@@ -1,6 +1,6 @@
 # Journal development data, trained weights and predictions
 
-The seven study directories contain public-source research models, frozen cutoffs, feature tables, per-case predictions and metrics. `visual_complement/` contains the registered visual-margin sensitivity analysis and the paired changes in decisions. `upstream.json` identifies the source runs. `SHA256.json` covers the package and `replay_receipt.json` records the independent inference checks. No reserved test page is included.
+The study directories contain public-source research models, frozen cutoffs, feature tables, per-case predictions and metrics. `visual_complement/` contains the registered visual-margin sensitivity analysis and the paired changes in decisions. `upstream.json` identifies the source runs. `SHA256.json` covers the package and `replay_receipt.json` records the independent inference checks. No reserved test page is included.
 
 | Directory | Contents |
 |---|---|
@@ -8,6 +8,7 @@ The seven study directories contain public-source research models, frozen cutoff
 | `temporal/` | Earlier and later full-capture cohorts, HTTP/visual/DOM/URL heads and fixed fusion |
 | `lexical/` | Separate UCI plus PhreshPhish URL-only model and source-specific evaluation |
 | `visual/` | New source-paired URL and image feature vectors, visual-only and URL/image heads |
+| `http/` | Train-only HTTP block, learner and threshold selection, with paired predictions on all three challenges |
 | `blend/` | Training-fold source-fusion policy, ordinary metrics and per-domain comparisons |
 | `homepage/` | Separately acquired benign-labelled external homepage challenge |
 | `complex/` | Separately acquired archive-verdict complex phishing challenge |

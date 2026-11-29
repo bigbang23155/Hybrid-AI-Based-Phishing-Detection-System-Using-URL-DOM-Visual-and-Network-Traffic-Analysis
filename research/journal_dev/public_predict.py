@@ -17,74 +17,121 @@ from .public_fit import SPECS, scores
 
 
 def verified(folder, filename, manifest="manifest.json"):
-    info=json.loads((folder/manifest).read_bytes())
-    path=folder/filename
-    if hashlib.sha256(path.read_bytes()).hexdigest()!=info["weights_sha256"]:
+    info = json.loads((folder / manifest).read_bytes())
+    path = folder / filename
+    if hashlib.sha256(path.read_bytes()).hexdigest() != info["weights_sha256"]:
         raise ValueError("weights digest mismatch")
-    return joblib.load(path),info["weights_sha256"]
+    return joblib.load(path), info["weights_sha256"]
 
 
 def emit_scores(rows, static, native=None, blend=None, lexical=None):
-    sr,ss=verified(static,"static_heads.joblib")
-    nr,ns=verified(native/"model","heads.joblib") if native else (None,None)
-    lx,_=verified(lexical,"url_only.joblib") if lexical else (None,None)
-    recipe=json.loads((blend/"policy.json").read_bytes()) if blend else None
-    if recipe and (ss!=recipe["static_sha256"] or ns!=recipe["native_sha256"]):
+    sr, ss = verified(static, "static_heads.joblib")
+    nr, ns = verified(native / "model", "heads.joblib") if native else (None, None)
+    lx, _ = verified(lexical, "url_only.joblib") if lexical else (None, None)
+    recipe = json.loads((blend / "policy.json").read_bytes()) if blend else None
+    if recipe and (ss != recipe["static_sha256"] or ns != recipe["native_sha256"]):
         raise ValueError("policy refers to different component weights")
     inputs = [dict(r, schema=r.get("schema", SCHEMA)) for r in inference_rows(rows)]
     validate(inputs)
     for r in inputs:
-        result={}
-        def add(key,score,cut):
-            result[key]={"score":float(score),"threshold":float(cut),"prediction":int(score>=cut)}
-        has={m:bool(usable([r],(m,))[0]) for m in ("url","dom","visual","http")}
+        result = {}
+
+        def add(key, score, cut):
+            result[key] = {
+                "score": float(score),
+                "threshold": float(cut),
+                "prediction": int(score >= cut),
+            }
+
+        has = {m: bool(usable([r], (m,))[0]) for m in ("url", "dom", "visual", "http")}
         if has["url"]:
-            url=sr["heads"]["url"][1]
-            add("static_url",url.predict_proba(matrix([r],"url"))[0,1],sr["thresholds"]["url"])
+            url = sr["heads"]["url"][1]
+            add(
+                "static_url",
+                url.predict_proba(matrix([r], "url"))[0, 1],
+                sr["thresholds"]["url"],
+            )
             if lx:
-                values=matrix([r],"url")[:,lx["mask"]]
-                add("multisource_url",lx["model"].predict_proba(values)[0,1],lx["threshold"])
-        recommended="multisource_url" if lx and has["url"] else "static_url"
+                values = matrix([r], "url")[:, lx["mask"]]
+                add(
+                    "multisource_url",
+                    lx["model"].predict_proba(values)[0, 1],
+                    lx["threshold"],
+                )
+        recommended = "multisource_url" if lx and has["url"] else "static_url"
         if has["dom"]:
-            add("static_dom",get_scores({"dom":sr["heads"]["dom"]},[r])["dom"][0],sr["thresholds"]["dom"])
-            recommended="static_dom"
+            add(
+                "static_dom",
+                get_scores({"dom": sr["heads"]["dom"]}, [r])["dom"][0],
+                sr["thresholds"]["dom"],
+            )
+            recommended = "static_dom"
         if has["url"] and has["dom"] and "sem" in r:
-            context=get_scores({"context105":sr["heads"]["context105"]},[r])["context105"][0]
-            add("static_context",context,sr["thresholds"]["context105"])
-            recommended="static_context"
+            context = get_scores({"context105": sr["heads"]["context105"]}, [r])[
+                "context105"
+            ][0]
+            add("static_context", context, sr["thresholds"]["context105"])
+            recommended = "static_context"
         if nr:
-            for name,required in (("visual","visual"),("http20","http"),("http42","http"),("http54","http"),("dom","dom")):
-                if has[required] and (name!="http54" or "net" in r) and (name!="dom" or "sem" in r):
-                    p=nr[name].predict_proba(matrix([r],SPECS[name][0]))[0,1]
-                    add("native_"+name,p,.5)
-                    if recommended not in result:recommended="native_"+name
+            for name, required in (
+                ("visual", "visual"),
+                ("http20", "http"),
+                ("http42", "http"),
+                ("http54", "http"),
+                ("dom", "dom"),
+            ):
+                if (
+                    has[required]
+                    and (name != "http54" or "net" in r)
+                    and (name != "dom" or "sem" in r)
+                ):
+                    p = nr[name].predict_proba(matrix([r], SPECS[name][0]))[0, 1]
+                    add("native_" + name, p, 0.5)
+                    if recommended not in result:
+                        recommended = "native_" + name
             if all(has.values()) and "net" in r and "sem" in r:
-                for name,p in scores(nr,[r]).items():add("native_"+name,p[0],.5)
-                recommended="native_fusion"
+                for name, p in scores(nr, [r]).items():
+                    add("native_" + name, p[0], 0.5)
+                recommended = "native_fusion"
                 if recipe:
-                    w=recipe["static_weight"]
-                    score=w*context+(1-w)*result["native_fusion"]["score"]
-                    add("cross_source_fusion",score,recipe["thresholds"]["cross_source_fusion"])
-                    recommended="cross_source_fusion"
-        yield {"id":r.get("id"),"available":has,"route":recommended if recommended in result else "abstain","models":result}
+                    w = recipe["static_weight"]
+                    score = w * context + (1 - w) * result["native_fusion"]["score"]
+                    add(
+                        "cross_source_fusion",
+                        score,
+                        recipe["thresholds"]["cross_source_fusion"],
+                    )
+                    recommended = "cross_source_fusion"
+        yield {
+            "id": r.get("id"),
+            "available": has,
+            "route": recommended if recommended in result else "abstain",
+            "models": result,
+        }
 
 
-if __name__=="__main__":
-    p=argparse.ArgumentParser()
-    group=p.add_mutually_exclusive_group(required=True)
-    group.add_argument("--records",type=Path)
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--records", type=Path)
     group.add_argument("--url")
-    group.add_argument("--capture",type=Path)
-    p.add_argument("--html",type=Path)
-    p.add_argument("--static",type=Path,required=True)
-    p.add_argument("--native",type=Path)
-    p.add_argument("--blend",type=Path)
-    p.add_argument("--lexical",type=Path)
-    p.add_argument("--output",type=Path,required=True)
-    a=p.parse_args()
-    if a.html and not a.url:p.error("--html requires --url")
-    if a.blend and not a.native:p.error("--blend requires the corresponding --native model")
-    rows=read_rows(a.records) if a.records else [record(a.url,a.html.read_text() if a.html else None,a.capture)]
+    group.add_argument("--capture", type=Path)
+    p.add_argument("--html", type=Path)
+    p.add_argument("--static", type=Path, required=True)
+    p.add_argument("--native", type=Path)
+    p.add_argument("--blend", type=Path)
+    p.add_argument("--lexical", type=Path)
+    p.add_argument("--output", type=Path, required=True)
+    a = p.parse_args()
+    if a.html and not a.url:
+        p.error("--html requires --url")
+    if a.blend and not a.native:
+        p.error("--blend requires the corresponding --native model")
+    rows = (
+        read_rows(a.records)
+        if a.records
+        else [record(a.url, a.html.read_text() if a.html else None, a.capture)]
+    )
     with a.output.open("x") as f:
-        for item in emit_scores(rows,a.static,a.native,a.blend,a.lexical):
-            f.write(json.dumps(item,allow_nan=False)+"\n")
+        for item in emit_scores(rows, a.static, a.native, a.blend, a.lexical):
+            f.write(json.dumps(item, allow_nan=False) + "\n")

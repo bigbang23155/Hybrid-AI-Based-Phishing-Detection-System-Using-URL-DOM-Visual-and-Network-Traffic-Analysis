@@ -35,7 +35,11 @@ def build(source, index, output, limit=3600):
                     continue
                 if row["label"] == "0":
                     positive.add(d)
-                elif row["label"] == "1" and is_control_home(u, {d}) and urlsplit(u).hostname:
+                elif (
+                    row["label"] == "1"
+                    and is_control_home(u, {d})
+                    and urlsplit(u).hostname
+                ):
                     candidates.add(d)
             except (UnicodeError, ValueError):
                 continue

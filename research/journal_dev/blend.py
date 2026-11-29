@@ -82,6 +82,8 @@ def run(static, temporal, output):
     recipe={"static_weight":w,"thresholds":cutoffs,"training":len(tr),"validation":len(va),
             "overlap_removed":{"training":len(raw_tr)-len(tr),"validation":len(raw_va)-len(va)},
             "folds":n, "seed":SEED, "test_evaluations":0}
+    recipe["static_sha256"]=json.loads((static/"manifest.json").read_bytes())["weights_sha256"]
+    recipe["native_sha256"]=json.loads((temporal/"model/manifest.json").read_bytes())["weights_sha256"]
     (output/"policy.json").write_text(json.dumps(recipe,indent=2))
     pd.DataFrame(ledger).to_csv(output/"folds.csv",index=False)
     val=score_heads(static_heads,native_heads,va,recipe)

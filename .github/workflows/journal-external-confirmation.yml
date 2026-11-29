@@ -57,6 +57,21 @@ jobs:
         run: |
           python -m research.journal_dev.blend --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --output "$RUNNER_TEMP/blend"
           python -m research.journal_dev.publication_metrics --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --blend "$RUNNER_TEMP/blend"
+          python -m research.journal_dev.public_predict --records "$RUNNER_TEMP/frozen-temporal/validation.jsonl" --static "$RUNNER_TEMP/frozen-static" --native "$RUNNER_TEMP/frozen-temporal" --blend "$RUNNER_TEMP/blend" --output "$RUNNER_TEMP/blend/replayed.jsonl"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          import pandas as pd
+          root=Path(os.environ['RUNNER_TEMP'])
+          predicted=pd.read_csv(root/'blend'/'predictions.csv')
+          held=pd.read_json(root/'frozen-temporal'/'validation.jsonl',lines=True)
+          actual={r['id']:r for r in [json.loads(s) for s in (root/'blend'/'replayed.jsonl').read_text().splitlines()]}
+          ids=held.set_index('group').id
+          for r in predicted[predicted.model=='cross_source_fusion'].itertuples():
+              a=actual[ids[r.group]]['models']['cross_source_fusion']
+              assert a['prediction']==r.prediction and abs(a['score']-r.score)<1e-10
+          print('CLI_REPLAY',len(predicted[predicted.model=='cross_source_fusion']))
+          PY
       - uses: actions/upload-artifact@v4
         if: success() && steps.gate.outputs.run == 'true'
         with:

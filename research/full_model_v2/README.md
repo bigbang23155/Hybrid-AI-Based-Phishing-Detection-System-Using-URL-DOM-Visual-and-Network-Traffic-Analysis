@@ -53,3 +53,24 @@ Acquisition references: https://docs.urlscan.io/pages/search-api-reference and
 https://docs.urlscan.io/apis/urlscan-openapi/search . Search history is subject to
 the account's reported limit; no rate limit or access control is bypassed. The
 workflow authenticates GETs only, encrypts before upload and removes plaintext.
+
+## Availability routing revision
+
+`availability.py` fits a route for each nonempty incomplete modality pattern,
+using only the existing training OOF table and common observed rows. It may select
+a single head, a supported early-fusion subset, or availability-normalized weighted
+fusion; each candidate threshold comes from training OOF. The revision was
+motivated by a missing-DOM error observed in development validation. Its subsequent
+validation therefore remains explicitly exploratory. Original v2 artifacts are
+preserved. Use the matching revised bundle to enable these routes.
+
+```bash
+python -m research.full_model_v2.availability --run /private/v2-run --output /private/v21-run
+python -m research.full_model_v2.inference predict --bundle /private/v21-run/models/bundle.joblib \
+  --records /private/v2-cohort/development.jsonl --policy stacked_fusion --output /private/stack-predictions.json
+```
+
+`--policy` also works for `serve` and `predict-url`. It overrides only the inference
+choice in memory and does not refit or rewrite the saved bundle. Without an override,
+the development-selected primary policy is retained. A four-modality fusion score
+is not automatically more accurate than the strongest individual modality.

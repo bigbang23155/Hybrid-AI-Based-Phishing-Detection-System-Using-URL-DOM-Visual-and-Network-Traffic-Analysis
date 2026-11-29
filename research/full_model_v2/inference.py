@@ -36,20 +36,21 @@ def handler(bundle):
 def render(run,out):
  rows=[json.loads(x) for x in (run/'predictions.jsonl').read_text().splitlines()];receipt=json.loads((run/'receipt.json').read_text())
  for r in rows:
-  r.update({'input_scope':str(r.get('label_source'))+' / '+r['partition'],'family':r['selected_model'],'fusion':r['selected_model']+(' / missing-modality fallback' if r['fallback'] else ''),'available_modalities':list(r['individual_scores']),'untrained_modalities':[]})
+  r.update({'input_scope':str(r.get('label_source'))+' / '+r['partition'],'family':r['selected_model'],'fusion':r['selected_model']+(' / missing-modality fallback' if r['fallback'] else '')+' / decision threshold '+format(r['threshold'],'.3f'),'available_modalities':list(r['individual_scores']),'untrained_modalities':[]})
  out.write_text(demo(rows,{'scope':'core-v2-development-validation-not-independent-test','trained_models':receipt.get('candidate_models_total',receipt['base_models_v2'])+receipt['meta_models']}))
 if __name__=='__main__':
  p=argparse.ArgumentParser();sub=p.add_subparsers(dest='command',required=True)
- q=sub.add_parser('predict');q.add_argument('--records',type=Path,required=True);q.add_argument('--bundle',type=Path,required=True);q.add_argument('--output',type=Path,required=True)
- q=sub.add_parser('predict-url');q.add_argument('--url',required=True);q.add_argument('--html',type=Path);q.add_argument('--bundle',type=Path,required=True);q.add_argument('--output',type=Path,required=True)
+ q=sub.add_parser('predict');q.add_argument('--records',type=Path,required=True);q.add_argument('--bundle',type=Path,required=True);q.add_argument('--policy',choices=['url','dom','visual','http','weighted_fusion','stacked_fusion','equal_fusion','url_dom','url_dom_visual','all_four']);q.add_argument('--output',type=Path,required=True)
+ q=sub.add_parser('predict-url');q.add_argument('--url',required=True);q.add_argument('--html',type=Path);q.add_argument('--bundle',type=Path,required=True);q.add_argument('--policy',choices=['url','dom','visual','http','weighted_fusion','stacked_fusion','equal_fusion','url_dom','url_dom_visual','all_four']);q.add_argument('--output',type=Path,required=True)
  q=sub.add_parser('demo');q.add_argument('--run',type=Path,required=True);q.add_argument('--output',type=Path,required=True)
- q=sub.add_parser('serve');q.add_argument('--bundle',type=Path,required=True);q.add_argument('--port',type=int,default=8765)
+ q=sub.add_parser('serve');q.add_argument('--bundle',type=Path,required=True);q.add_argument('--policy',choices=['url','dom','visual','http','weighted_fusion','stacked_fusion','equal_fusion','url_dom','url_dom_visual','all_four']);q.add_argument('--port',type=int,default=8765)
  a=p.parse_args()
  if hasattr(a,'output') and a.output.exists():raise ValueError('fresh_output_required')
  if a.command=='demo':render(a.run,a.output)
  else:
   bundle=joblib.load(a.bundle)
   if bundle.get('schema')!=SCHEMA:raise ValueError('bundle_schema')
+  if a.policy:bundle['selected']=a.policy
   if a.command=='serve':
    from http.server import ThreadingHTTPServer
    print('Local inference: http://127.0.0.1:'+str(a.port),flush=True);ThreadingHTTPServer(('127.0.0.1',a.port),handler(bundle)).serve_forever()

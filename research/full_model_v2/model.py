@@ -104,16 +104,18 @@ def outputs(bundle,rows,mask=None):
  return table,p
 
 def predict(bundle,rows,mask=None):
- tables,p=outputs(bundle,rows,mask);choice=bundle['selected'];primary=tables[choice].copy();used=[]
+ tables,p=outputs(bundle,rows,mask);choice=bundle['selected'];primary=tables[choice].copy();used=[];policies=[];cuts=[]
  for i in range(len(rows)):
-  if np.isfinite(primary[i]):
-   used.append(list(COMBINATIONS[choice]) if choice in COMBINATIONS else [m for m,v in zip(MODS,p[i]) if np.isfinite(v)])
-  else:
-   primary[i]=tables['weighted_fusion'][i];used.append([m for m,v in zip(MODS,p[i]) if np.isfinite(v)])
+  observed=[m for m,v in zip(MODS,p[i]) if np.isfinite(v)];pattern='+'.join(observed)
+  needs_route=not np.isfinite(primary[i]) or (choice in ('stacked_fusion','weighted_fusion','equal_fusion') and len(observed)<4)
+  route=bundle.get('availability_routes',{}).get(pattern) if needs_route else None
+  policy=route['model'] if route else choice if np.isfinite(primary[i]) else 'weighted_fusion'
+  primary[i]=tables[policy][i];policies.append(policy);cuts.append(route['threshold'] if route else bundle['thresholds'][policy])
+  used.append(list(COMBINATIONS[policy]) if policy in COMBINATIONS and np.isfinite(primary[i]) else observed)
  result=[]
  for i,r in enumerate(rows):
-  fallback=not np.isfinite(tables[choice][i]);t=bundle['thresholds']['weighted_fusion' if fallback else choice]
-  result.append({'id':r['id'],'score':float(primary[i]) if np.isfinite(primary[i]) else None,'prediction':int(primary[i]>=t) if np.isfinite(primary[i]) else None,'threshold':t,'selected_model':choice,'fallback':fallback,'used_modalities':used[i],'individual_scores':{m:float(v) for m,v in zip(MODS,p[i]) if np.isfinite(v)},'status':'predicted' if np.isfinite(primary[i]) else 'abstained_no_evidence','partition':r['partition'],'label_source':r.get('label_source'),'known_training_group':r.get('group') in bundle['train_groups'] or r['id'] in bundle.get('train_ids',[]),'calibrated_probability':False})
+  fallback=policies[i]!=choice;t=cuts[i]
+  result.append({'id':r['id'],'score':float(primary[i]) if np.isfinite(primary[i]) else None,'prediction':int(primary[i]>=t) if np.isfinite(primary[i]) else None,'threshold':t,'selected_model':choice,'used_policy':policies[i],'fallback':fallback,'used_modalities':used[i],'individual_scores':{m:float(v) for m,v in zip(MODS,p[i]) if np.isfinite(v)},'status':'predicted' if np.isfinite(primary[i]) else 'abstained_no_evidence','partition':r['partition'],'label_source':r.get('label_source'),'known_training_group':r.get('group') in bundle['train_groups'] or r['id'] in bundle.get('train_ids',[]),'calibrated_probability':False})
  return result
 
 def run(rows,output):

@@ -30,3 +30,15 @@ class ModelGuards(unittest.TestCase):
   rows=[{'id':'a','domain':'one.example','near_image_hash':0},{'id':'b','domain':'two.example','near_image_hash':3},{'id':'c','domain':'three.example','near_image_hash':2**64-1}]
   near_image_groups(rows);assign_groups(rows)
   self.assertEqual(rows[0]['group'],rows[1]['group']);self.assertNotEqual(rows[0]['group'],rows[2]['group'])
+ def test_pattern_route_uses_only_available_evidence(self):
+  from unittest.mock import patch
+  from .model import predict
+  bundle={'selected':'dom','thresholds':{'dom':.65,'url':.5,'weighted_fusion':.5},'availability_routes':{'url+visual+http':{'model':'url','threshold':.6}},'train_groups':[],'train_ids':[]}
+  tables={'dom':np.array([np.nan]),'url':np.array([.8]),'weighted_fusion':np.array([.2])};p=np.array([[.8,np.nan,.1,.1]])
+  with patch('research.full_model_v2.model.outputs',return_value=(tables,p)):
+   out=predict(bundle,[{'id':'unseen','partition':'inference'}])[0]
+  self.assertEqual(out['used_policy'],'url');self.assertEqual(out['used_modalities'],['url']);self.assertEqual(out['prediction'],1)
+ def test_route_learning_rejects_nontraining_rows(self):
+  import pandas as pd
+  from .availability import learn
+  with self.assertRaises(ValueError):learn({'train_ids':['allowed']},pd.DataFrame([{'id':'validation-id','group':'g','label':1,'model':'url','score':.9}]))

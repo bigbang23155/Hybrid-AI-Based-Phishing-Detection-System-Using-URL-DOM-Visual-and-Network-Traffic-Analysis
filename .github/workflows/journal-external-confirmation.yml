@@ -93,6 +93,20 @@ jobs:
           name: complex-phishing-features-and-predictions
           path: ${{ runner.temp }}/complex
           retention-days: 90
+      - name: Prepare a blinded, complexity-matched offline review packet
+        if: success() && steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m research.journal_dev.blind_challenge --negative "$RUNNER_TEMP/controls" --positive "$RUNNER_TEMP/complex" --negative-raw "$RUNNER_TEMP/archived" --positive-raw "$RUNNER_TEMP/complex-raw" --output "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: blinded-review-and-separate-analyst-key-encrypted
+          path: |
+            ${{ runner.temp }}/review/*.enc
+            ${{ runner.temp }}/review/review_receipt.json
+          retention-days: 90
       - name: Encrypt the evidence
         if: success() && steps.gate.outputs.run == 'true'
         env:

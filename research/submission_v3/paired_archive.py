@@ -341,12 +341,18 @@ def read_index(index):
 def run(index, output, client):
     domains, content, templates, images, official_gov = read_index(index)
     config = json.loads(index.read_text())
-    general = config.get("protocol") == "journal-stratified-dev-v1"
+    topup = config.get("protocol") == "journal-positive-topup-v1"
+    general = config.get("protocol") == "journal-stratified-dev-v1" or topup
     window = config.get("window", WINDOW)
     cells = Counter()
+    if topup:
+        for level, n in config["starting_positive_cells"].items():
+            cells[1, level] = n
     strata = ("simple", "middle", "complex")
 
     def full(label):
+        if topup and label == 0:
+            return True
         return (
             all(cells[label, level] >= 12 for level in strata)
             if general
@@ -393,7 +399,25 @@ def run(index, output, client):
     try:
         negatives = []
         positives = []
-        if general:
+        if topup:
+            for days in (
+                "2026-10-30 TO 2026-11-06",
+                "2026-11-07 TO 2026-11-14",
+                "2026-11-15 TO 2026-11-21",
+                "2026-11-22 TO 2026-11-29",
+            ):
+                for clause in (
+                    "task.source:openphish",
+                    "task.source:phishtank",
+                    "task.tags:phishing",
+                ):
+                    for lo, hi in ((40, 89), (90, 180), (181, 500)):
+                        positives.extend(
+                            search(
+                                f"{clause} AND stats.requests:[{lo} TO {hi}] AND date:[{days}]"
+                            )
+                        )
+        elif general:
             approved = sorted(official_gov, key=digest)
             for i in range(0, len(approved), 60):
                 negatives.extend(

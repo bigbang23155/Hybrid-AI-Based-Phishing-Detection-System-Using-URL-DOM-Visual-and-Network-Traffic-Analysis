@@ -46,20 +46,23 @@ def source_label(result, expected, domain=None):
     if any(v.get('malicious') is True for v in verdicts.values() if isinstance(v,dict)): return None
     return 0
 
-def run(work,publish,recipient,client):
+def run(work,publish,recipient,client,*,positive_only=False):
     if work.exists() or publish.exists(): raise ValueError('fresh_output_required')
     public_key(recipient.read_bytes());work.mkdir(parents=True,mode=0o700)
-    dump(work/'policy.json',POLICY)
+    policy=dict(POLICY,positive_only=positive_only)
+    dump(work/'policy.json',policy)
     counts=Counter();attempts=[];records=[];seen=set();stop=None
     try:
         candidates=[]
-        for domain in BENIGN:
+        for domain in (() if positive_only else BENIGN):
             q='task.domain:('+domain+' OR www.'+domain+') AND task.visibility:public'
             found=json_object(client.get('/api/v1/search/?'+urlencode({'q':q,'size':3})))
             dump(work/('search-'+domain+'.json'),found)
             # At most one accepted scan per official domain, so classes retain groups.
             for hit in found.get('results',[]): candidates.append((0,domain,hit))
-        q='task.tags:phishing AND task.visibility:public AND NOT task.domain:edgeone.dev'
+        q=('task.tags:phishing AND task.visibility:public AND page.status:200 AND date:[2026-11-10 TO 2026-11-27] AND NOT task.domain:edgeone.dev' if positive_only else 'task.tags:phishing AND task.visibility:public AND NOT task.domain:edgeone.dev')
+        policy['phishing_query']=q
+        dump(work/'policy.json',policy)
         found=json_object(client.get('/api/v1/search/?'+urlencode({'q':q,'size':100})))
         dump(work/'search-phishing.json',found)
         candidates += [(1,None,x) for x in sorted(found.get('results',[]),key=lambda x:digest((str(POLICY['seed'])+x['_id']).encode()))]
@@ -73,6 +76,8 @@ def run(work,publish,recipient,client):
             attempts.append(attempt)
             result=json_object(client.get('/api/v1/result/'+uid+'/'))
             if result.get('task',{}).get('uuid')!=uid:raise ValueError('scan_identity_mismatch')
+            attempt['main_status']=result.get('page',{}).get('status')
+            attempt['provider_phishing']=result.get('verdicts',{}).get('urlscan',{}).get('malicious') is True and 'phishing' in result.get('verdicts',{}).get('urlscan',{}).get('categories',[])
             if source_label(result,expected,domain)!=expected:
                 attempt['status']='source_label_or_page_quality_not_supported';continue
             # Cap positive registered domains at two; retain every rejected attempt.
@@ -108,13 +113,13 @@ def run(work,publish,recipient,client):
         dump(work/'records.json',records)
         publish.mkdir(parents=True,mode=0o700)
         receipt=seal_directory(work,publish/'evidence.enc',recipient);dump(publish/'encryption_receipt.json',receipt)
-        summary={'policy':POLICY,'counts':dict(counts),'attempts':len(attempts),'requests':client.requests,
+        summary={'policy':policy,'counts':dict(counts),'attempts':len(attempts),'requests':client.requests,
                  'attempt_states':dict(Counter(x['status'] for x in attempts)),'stop':stop,
                  'complete':sum(len(r['artifacts'])==3 for r in records),'test_evaluated':False}
         dump(publish/'acquisition_summary.json',summary)
     return summary
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--publish',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--publish',type=Path,required=True);p.add_argument('--positive-only',action='store_true');a=p.parse_args()
     client=Client(os.environ.pop('URLSCAN_API_KEY',''),request_limit=350,interval=3,attempts=2)
-    print(json.dumps(run(a.work,a.publish,Path('research/urlscan_v1/config/evidence-recipient.pem'),client)))
+    print(json.dumps(run(a.work,a.publish,Path('research/urlscan_v1/config/evidence-recipient.pem'),client,positive_only=a.positive_only)))

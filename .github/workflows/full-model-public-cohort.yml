@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   acquire:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/research/full-model-completion-v1'
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/full-model-completion-v1') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/research/full-model-completion-v1')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -33,7 +33,7 @@ jobs:
           URLSCAN_API_KEY: ${{ secrets.URLSCAN_API_KEY }}
         run: |
           umask 077
-          python -m research.full_model_v1.acquire --work "$RUNNER_TEMP/core-private" --publish "$RUNNER_TEMP/core-encrypted"
+          python -m research.full_model_v1.acquire --work "$RUNNER_TEMP/core-private" --publish "$RUNNER_TEMP/core-encrypted" --positive-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:

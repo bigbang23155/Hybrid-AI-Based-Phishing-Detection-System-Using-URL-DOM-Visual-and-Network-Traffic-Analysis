@@ -1,0 +1,133 @@
+{
+  "static": {
+    "training": 1407,
+    "validation": 437,
+    "weights_sha256": "690abb372e2ab28e0adffd1ca9e5f633f5fd42a0a4a4f92a1eccf779581c88cf",
+    "dataset_sha256": "efd1cacf879dc4dd071bad42034de618ac3a55ccbb374e54ff72138742c54c71",
+    "fixed_threshold_f1_difference_ci": [
+      -0.033498520650937495,
+      0.02519050937710002
+    ],
+    "history": "public digest registry; private historical near-template sketches unavailable",
+    "model_replay": true,
+    "test_evaluations": 0,
+    "simple": {
+      "n": 90,
+      "errors": 11
+    },
+    "complex": {
+      "n": 33,
+      "errors": 2
+    }
+  },
+  "temporal_native": {
+    "training": 35,
+    "validation": 17,
+    "complete_heads": 8,
+    "threshold": 0.5,
+    "weights_sha256": "a3da9bdb3f4e1399d371a62aea3f3052e79678e9244660e28325b9b77bdf34c6",
+    "input_sha256": {
+      "train": "f02f60c73fd46d20b253027523cf60daca25bc7debe4406000eff27a2e441e09",
+      "validation": "1594d1e81546bb39a4828d245707670a1a006506a1d77ea08d8f1216755627af"
+    },
+    "training_spec": {
+      "url": [
+        "url",
+        "lr"
+      ],
+      "dom": [
+        "domsem",
+        "et"
+      ],
+      "visual": [
+        "visual",
+        "et"
+      ],
+      "http20": [
+        "http20",
+        "lr"
+      ],
+      "http42": [
+        "http",
+        "lr"
+      ],
+      "http54": [
+        "httpplus",
+        "lr"
+      ],
+      "http54_tree": [
+        "httpplus",
+        "et"
+      ],
+      "joint": [
+        "joint",
+        "et"
+      ]
+    },
+    "score_replay": true,
+    "test_evaluations": 0
+  },
+  "windows": [
+    {
+      "window": "date:[2026-10-30 TO 2026-11-12]",
+      "received": 35,
+      "retained": 35,
+      "duplicates": 0,
+      "requests": 360,
+      "stop": "request_budget_exhausted",
+      "label_counts": {
+        "0": 16,
+        "1": 19
+      }
+    },
+    {
+      "window": "date:[2026-11-16 TO 2026-11-28]",
+      "received": 17,
+      "retained": 17,
+      "duplicates": 0,
+      "requests": 360,
+      "stop": "request_budget_exhausted",
+      "label_counts": {
+        "0": 13,
+        "1": 4
+      }
+    }
+  ],
+  "url": {
+    "training": 6407,
+    "validation": 5437,
+    "family": "et",
+    "cutoff": 0.5,
+    "features": 29,
+    "known_source_validation": true,
+    "threshold_fit": "train-only group out-of-fold",
+    "test_evaluations": 0,
+    "weights_sha256": "d1e44818551529437559bc18b86c906f32d21e12c3d2e3e58d49cb9689b348ba"
+  },
+  "visual": {
+    "publisher_revision": "757b719a5f348e393103ec0eee9f41f5bd26c0ad",
+    "metadata_sha256": "4d29fb3edfb7a658b74d45953a67d9b39e3548cd3b87aad15f634e974f643e1f",
+    "source_rows": 8370,
+    "eligible_domains": {
+      "0": 4310,
+      "1": 210
+    },
+    "attempted": 420,
+    "accepted": 327,
+    "rejections": {
+      "duplicate": 93
+    },
+    "new_phishing_domains": 119,
+    "training": 281,
+    "validation": 98,
+    "weights_sha256": "d98ab83269710b0003e3c52fb58631dba9f9510a123fc012efa7cc3f0298cfba",
+    "reserved_test_evaluations": 0,
+    "raw_screenshots_redistributed": false
+  },
+  "upstream_runs": {
+    "static": 46244261877,
+    "temporal": 46244146592,
+    "url": 46245299495,
+    "visual": 46246060327
+  }
+}

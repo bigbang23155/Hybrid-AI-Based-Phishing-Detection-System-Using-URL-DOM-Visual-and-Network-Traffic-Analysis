@@ -1,6 +1,8 @@
 # Assignment 04: offline foundation progress
 
-For the current submission candidate, see [the development results](submission_development_v3.md). They cover the trained four-modality pipeline, disjoint validation cohorts, paired error analysis and the reserved 25-record test.
+For research after the submission candidate, see the [journal development experiments and verified data](journal_development.md).
+
+For the earlier submission candidate, see [the development results](submission_development_v3.md). They cover the trained four-modality pipeline, disjoint validation cohorts, paired error analysis and the reserved 25-record test.
 
 The remaining sections document the earlier offline foundation milestone and its scope at that time.
 

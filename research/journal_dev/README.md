@@ -34,3 +34,20 @@ The 24 previously inspected four-modality challenge cases are excluded from seco
 `fetch.py` downloads four pinned PhreshPhish **train** shards. The ingest step uses three for earlier training and the fourth for later development validation. `cohort.py` records partition, source row, publisher date and digests. Rebuilding exact exclusions also requires the original V2 captures and the three previous V3 native-capture directories. The earlier V3.1 delivery contains the encrypted native evidence. Feature-only replay above does not require an evidence decryption key.
 
 The GitHub acquisition job makes GET requests to the archive using the frozen request index. Retrieving a later live search need not yield byte-identical results. `native.py confirm` checks the stored artifact hashes, scan identity, feature re-extraction and overlap exclusions. The experiment reports enriched-domain validation and keeps unknown campaign or label uncertainty explicit.
+
+## Public replication artifacts
+
+The public temporal workflow fits eight component models on the earlier capture window. It evaluates their fixed probabilities and a pre-specified fusion at 0.5 on a later group-disjoint window. Both use archive verdicts for phishing, with institutional and independently sourced homepage controls. The public-only static rebuild uses the historical digest registry and the four pinned publisher shards. The private historical near-template sketches used in the original lab experiment are unavailable in the public rebuild. Treat the two sets of results as distinct.
+
+Download the numeric features and weights from the named workflow artifacts. Per-row predictions include the model, score, operating threshold and class. Refit the temporal models on the packaged feature rows with the following commands from the repository root.
+
+```bash
+export PYTHONPATH=src:.
+export OPENBLAS_NUM_THREADS=2
+export OMP_NUM_THREADS=2
+python -m research.journal_dev.public_fit --data public-temporal-output --output temporal-refit
+python -m research.journal_dev.public_static --shards publisher-shards --output static-refit
+python -m research.journal_dev.blend --static public-static-output --temporal public-temporal-output --output blend-refit
+```
+
+The source blend registers weights 0.25, 0.50 and 0.75 on the externally trained static model. For each weight, grouped out-of-fold native scores in the earlier window determine the threshold. The same cutoff grid is applied separately to each comparator. Prior source exposure is checked on registered-domain, HTML and structural digests. The later window provides the paired case comparison. Wilson intervals in the separate homepage analysis describe false alarms among observed benign-source controls. The independent 25-case test remains reserved.

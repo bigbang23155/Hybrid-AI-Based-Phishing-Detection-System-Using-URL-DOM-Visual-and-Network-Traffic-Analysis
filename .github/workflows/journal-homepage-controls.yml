@@ -23,7 +23,7 @@ jobs:
         id: request
         shell: bash
         run: |
-          if git diff --quiet HEAD^ HEAD -- research/journal_dev/commercial_controls.py; then
+          if git diff --quiet --diff-filter=A HEAD^ HEAD -- research/journal_dev/commercial_controls.py; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"

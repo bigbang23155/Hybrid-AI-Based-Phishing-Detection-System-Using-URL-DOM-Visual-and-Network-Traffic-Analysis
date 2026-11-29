@@ -51,3 +51,11 @@ python -m research.journal_dev.blend --static public-static-output --temporal pu
 ```
 
 The source blend registers weights 0.25, 0.50 and 0.75 on the externally trained static model. For each weight, grouped out-of-fold native scores in the earlier window determine the threshold. The same cutoff grid is applied separately to each comparator. Prior source exposure is checked on registered-domain, HTML and structural digests. The later window provides the paired case comparison. Wilson intervals in the separate homepage analysis describe false alarms among observed benign-source controls. The independent 25-case test remains reserved.
+
+To replay the cloud weights on a saved public URL/HTML pair or the paired feature file, use the public entry point below. The separate lexical weights are optional. Supplying `--lexical` explicitly selects the multisource candidate on URL-only input. The output contains all eligible head scores and the route selected by the supplied policies.
+
+```bash
+python -m research.journal_dev.public_predict --static public-static-output --native public-temporal-output --blend blend-output --records public-temporal-output/validation.jsonl --output replay.jsonl
+python -m research.journal_dev.public_predict --static public-static-output --url https://example.org/ --html saved-page.html --output static-prediction.jsonl
+python -m research.journal_dev.public_predict --static public-static-output --lexical multisource-url-output --url https://example.org/ --output url-prediction.jsonl
+```

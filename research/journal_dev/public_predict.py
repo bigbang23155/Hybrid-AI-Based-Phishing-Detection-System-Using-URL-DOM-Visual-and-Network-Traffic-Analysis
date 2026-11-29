@@ -7,7 +7,8 @@ from pathlib import Path
 
 import joblib
 
-from research.full_model_v2.model import usable
+from research.full_model_v2.model import usable, validate
+from research.full_model_v2.prepare import SCHEMA
 from research.submission_v3.pipeline import read_rows
 
 from .model import get_scores, inference_rows, matrix
@@ -30,7 +31,9 @@ def emit_scores(rows, static, native=None, blend=None, lexical=None):
     recipe=json.loads((blend/"policy.json").read_bytes()) if blend else None
     if recipe and (ss!=recipe["static_sha256"] or ns!=recipe["native_sha256"]):
         raise ValueError("policy refers to different component weights")
-    for r in inference_rows(rows):
+    inputs = [dict(r, schema=r.get("schema", SCHEMA)) for r in inference_rows(rows)]
+    validate(inputs)
+    for r in inputs:
         result={}
         def add(key,score,cut):
             result[key]={"score":float(score),"threshold":float(cut),"prediction":int(score>=cut)}

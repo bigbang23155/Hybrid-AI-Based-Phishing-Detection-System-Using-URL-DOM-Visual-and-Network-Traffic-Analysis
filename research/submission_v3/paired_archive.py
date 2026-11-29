@@ -357,9 +357,12 @@ def run(index, output, client):
     config = json.loads(index.read_text())
     topup = config.get("protocol") == "journal-positive-topup-v1"
     controls = config.get("protocol") == "journal-independent-homepage-controls-v1"
-    general = config.get("protocol") == "journal-stratified-dev-v1" or topup or controls
+    mixed = config.get("protocol") == "journal-public-temporal-v1"
+    homepage_roots = set(config.get("homepage_roots", [])) if mixed else set()
+    general = config.get("protocol") == "journal-stratified-dev-v1" or topup or controls or mixed
     window = config.get("window", WINDOW)
     cells = Counter()
+    control_cells = Counter()
     if topup:
         for level, n in config["starting_positive_cells"].items():
             cells[1, level] = n
@@ -374,7 +377,10 @@ def run(index, output, client):
             else counts[label] >= TARGET
         )
 
-    if window not in (WINDOW, "date:[2026-11-02 TO 2026-11-15]"):
+    allowed = {WINDOW, "date:[2026-11-02 TO 2026-11-15]"}
+    if mixed:
+        allowed.update({"date:[2026-10-30 TO 2026-11-12]", "date:[2026-11-16 TO 2026-11-28]"})
+    if window not in allowed:
         raise ValueError("unsupported window")
     output.mkdir(mode=0o700)
     stats = Counter()
@@ -533,7 +539,8 @@ def run(index, output, client):
                 host = urlsplit(start).hostname or ""
                 if dh & domains:
                     continue
-                if controls and not all(is_control_home(x, official_gov) for x in (start, end)):
+                publisher_home = (mixed and not label and registered_domain(start) in homepage_roots)
+                if (controls or publisher_home) and not all(is_control_home(x, official_gov) for x in (start, end)):
                     continue
                 if label == 0 and (
                     (
@@ -574,6 +581,9 @@ def run(index, output, client):
                         )
                     ):
                         stats["other_complexity"] += 1
+                        continue
+                    if mixed and label == 0 and control_cells[publisher_home, bucket] >= 6:
+                        stats["control_source_stratum_full"] += 1
                         continue
                     ch = hashlib.sha256(html).hexdigest()
                     if ch in content or th in templates:
@@ -637,7 +647,7 @@ def run(index, output, client):
                             "label": label,
                             "label_source": "urlscan_phishing_verdict"
                             if label
-                            else "uci_benign_homepage_archive_agreement" if controls
+                            else "uci_benign_homepage_archive_agreement" if controls or publisher_home
                             else "official_page_assumed_benign",
                             "features": features,
                             "stratum": bucket,
@@ -653,6 +663,8 @@ def run(index, output, client):
                     templates.add(th)
                     content.add(ch)
                     cells[label, bucket] += 1
+                    if mixed and not label:
+                        control_cells[publisher_home, bucket] += 1
                     counts[label] += 1
                     print(
                         "accepted counts",

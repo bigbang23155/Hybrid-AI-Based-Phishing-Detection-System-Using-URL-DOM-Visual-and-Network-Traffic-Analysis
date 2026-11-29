@@ -10,7 +10,7 @@ jobs:
   validate:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/full-model-completion-v1'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 52
     steps:
       - uses: actions/checkout@v5
         with:
@@ -77,6 +77,22 @@ jobs:
           name: external-homepage-features-and-predictions
           path: ${{ runner.temp }}/controls
           retention-days: 90
+      - name: Score additional complex phishing pages on the same frozen policies
+        if: success() && steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          URLSCAN_API_KEY: ${{ secrets.URLSCAN_API_KEY }}
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          umask 077
+          python -m research.journal_dev.homepage_score --source "$RUNNER_TEMP/uci.csv" --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --policy "$RUNNER_TEMP/blend" --output "$RUNNER_TEMP/complex" --raw "$RUNNER_TEMP/complex-raw" --kind complex --additional "$RUNNER_TEMP/controls/control_features.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: complex-phishing-features-and-predictions
+          path: ${{ runner.temp }}/complex
+          retention-days: 90
       - name: Encrypt the evidence
         if: success() && steps.gate.outputs.run == 'true'
         env:
@@ -87,11 +103,12 @@ jobs:
           from pathlib import Path
           import os
           root=Path(os.environ['RUNNER_TEMP'])
-          seal_directory(root/'archived',root/'controls.enc',Path('research/urlscan_v1/config/evidence-recipient.pem'))
+          for folder in ('archived','complex-raw'):
+              seal_directory(root/folder,root/(folder+'.enc'),Path('research/urlscan_v1/config/evidence-recipient.pem'))
           PY
       - uses: actions/upload-artifact@v4
         if: success() && steps.gate.outputs.run == 'true'
         with:
           name: encrypted-homepage-confirmation
-          path: ${{ runner.temp }}/controls.enc
+          path: ${{ runner.temp }}/*.enc
           retention-days: 30

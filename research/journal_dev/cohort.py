@@ -82,22 +82,25 @@ def ingest(shards, old, previous, output, previous_shards=None):
     )
     # native_request also contains blocked identities from the last v3.1 confirmation.
     seen = Duplicates()
-    extra_base(old, previous, seen)
-    prior = {
-        (r["shard"], r["source_row"]): r
-        for r in read_rows(previous / "supplement.jsonl")
-    }
-    previous_shards = previous_shards or shards.parent.parent / "release_inputs/shards"
-    for fname in sorted({k[0] for k in prior}):
-        offset = 0
-        for batch in pq.ParquetFile(previous_shards / fname).iter_batches(
-            batch_size=64, columns=["url", "html"]
-        ):
-            for i, row in enumerate(batch.to_pylist(), offset):
-                if (fname, i) in prior:
-                    _, v, s, n = page(row["html"], row["url"])
-                    seen.add(v, s, n)
-            offset += batch.num_rows
+    if (old is None) != (previous is None):
+        raise ValueError("both private-history inputs must be supplied together")
+    if old is not None:
+        extra_base(old, previous, seen)
+        prior = {
+            (r["shard"], r["source_row"]): r
+            for r in read_rows(previous / "supplement.jsonl")
+        }
+        previous_shards = previous_shards or shards.parent.parent / "release_inputs/shards"
+        for fname in sorted({k[0] for k in prior}):
+            offset = 0
+            for batch in pq.ParquetFile(previous_shards / fname).iter_batches(
+                batch_size=64, columns=["url", "html"]
+            ):
+                for i, row in enumerate(batch.to_pylist(), offset):
+                    if (fname, i) in prior:
+                        _, v, s, n = page(row["html"], row["url"])
+                        seen.add(v, s, n)
+                offset += batch.num_rows
     labels = defaultdict(set)
     files = {}
     for r in json.loads((shards / "inventory.json").read_text()):

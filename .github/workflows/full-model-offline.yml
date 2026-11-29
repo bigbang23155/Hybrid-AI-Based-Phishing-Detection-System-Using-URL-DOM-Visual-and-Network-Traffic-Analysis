@@ -19,6 +19,20 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r research/journal_dev/requirements.txt
+      - name: Verify research-replication source formatting
+        run: |
+          python -m pip install --quiet ruff==0.14.1
+          files="research/journal_dev/blend.py research/journal_dev/blind_challenge.py research/journal_dev/commercial_controls.py research/journal_dev/homepage_score.py research/journal_dev/public_capture.py research/journal_dev/public_fit.py research/journal_dev/public_predict.py research/journal_dev/public_static.py research/journal_dev/publication_metrics.py research/journal_dev/url_adaptation.py"
+          ruff check --select F,I --fix $files
+          ruff format $files
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          for n in subprocess.check_output(['git','diff','--name-only'],text=True).splitlines():
+              if n.startswith('research/journal_dev/') and n.endswith('.py'):
+                  print('STYLE_SOURCE',json.dumps([n,Path(n).read_text()]))
+          PY
+          git diff --exit-code --quiet
       - name: Verify core model and frozen artifact guards
         env:
           PYTHONPATH: 'src:.'

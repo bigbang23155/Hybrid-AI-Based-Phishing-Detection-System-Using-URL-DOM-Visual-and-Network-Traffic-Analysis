@@ -46,7 +46,11 @@ def emit_scores(
     recipe = json.loads((blend / "policy.json").read_bytes()) if blend else None
     if recipe and (ss != recipe["static_sha256"] or ns != recipe["native_sha256"]):
         raise ValueError("policy refers to different component weights")
-    http = json.loads((http_policy / "http_policy.json").read_bytes()) if http_policy else None
+    http = (
+        json.loads((http_policy / "http_policy.json").read_bytes())
+        if http_policy
+        else None
+    )
     if http and ns != http["native_weights_sha256"]:
         raise ValueError("HTTP policy refers to different native weights")
     inputs = [dict(r, schema=r.get("schema", SCHEMA)) for r in inference_rows(rows)]
@@ -120,12 +124,18 @@ def emit_scores(
                         recipe["thresholds"]["cross_source_fusion"],
                     )
                     recommended = "cross_source_fusion"
-        if http and has["http"] and (
-            "net" in r or not any("54" in key for key in http["components"])
+        if (
+            http
+            and has["http"]
+            and ("net" in r or not any("54" in key for key in http["components"]))
         ):
             value = http_probability(nr, [r], http["components"])[0]
             add("selected_http", value, http["training_cut"])
-            if recommended not in result or recommended in ("native_http20", "native_http42", "native_http54"):
+            if recommended not in result or recommended in (
+                "native_http20",
+                "native_http42",
+                "native_http54",
+            ):
                 recommended = "selected_http"
         if image_heads and has["visual"]:
             for name, (head, threshold) in image_heads.items():
@@ -185,6 +195,13 @@ if __name__ == "__main__":
     )
     with a.output.open("x") as f:
         for item in emit_scores(
-            rows, a.static, a.native, a.blend, a.lexical, a.visual, a.visual_margin, a.http_policy
+            rows,
+            a.static,
+            a.native,
+            a.blend,
+            a.lexical,
+            a.visual,
+            a.visual_margin,
+            a.http_policy,
         ):
             f.write(json.dumps(item, allow_nan=False) + "\n")

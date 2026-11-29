@@ -1,6 +1,7 @@
 import unittest
 
 from research.full_model_v2.features import dom_features
+from research.submission_v3.paired_archive import is_control_home
 
 from .cohort import Duplicates
 from .features import HTTP_NAMES, SEMANTIC_NAMES, page, traffic
@@ -8,6 +9,21 @@ from .model import inference_rows
 
 
 class OfflineFeatureTests(unittest.TestCase):
+    def test_publisher_homepage_match(self):
+        roots = {"example.com"}
+        self.assertTrue(is_control_home("https://www.example.com/", roots))
+        self.assertTrue(is_control_home("https://example.com:443", roots))
+        for u in (
+            "http://example.com/",
+            "https://example.com/account",
+            "https://example.com/?redirect=elsewhere",
+            "https://other.example.com/",
+            "https://example.com.invalid/",
+            "https://example.com:bad/",
+            "https://user@example.com/",
+        ):
+            self.assertFalse(is_control_home(u, roots), u)
+
     def test_nullable_input_type(self):
         self.assertEqual(
             dom_features('<input type><input type=" PASSWORD ">', "https://a.example/")[

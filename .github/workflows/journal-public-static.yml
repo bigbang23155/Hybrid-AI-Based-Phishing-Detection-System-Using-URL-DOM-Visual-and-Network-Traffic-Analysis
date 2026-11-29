@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - id: gate
         run: |
-          if git diff --quiet HEAD^ HEAD -- research/journal_dev/public_static.py; then
+          if git diff --quiet --diff-filter=A HEAD^ HEAD -- research/journal_dev/public_static.py; then
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
-from .core import SEED,COMBINATIONS,FAMILIES,FEATURES,fit_one,score,metrics,validate_record,write_json
+from .core import SEED,COMBINATIONS,FAMILIES,FEATURES,fit_one,score,metrics,validate_record,write_json,eligible
 
 def run(rows,output):
     if output.exists():raise ValueError('fresh_output_required')
@@ -34,12 +34,20 @@ def run(rows,output):
     for family in FAMILIES:
         parts=[scores[family+'__'+m] for m in FEATURES if family+'__'+m in scores]
         if parts:scores[family+'__late_equal']=np.nanmean(np.array(parts),axis=0)
+    paired=np.array([eligible(r,tuple(FEATURES)) for r in rows])
+    expected=[f+'__'+c for f in FAMILIES for c in COMBINATIONS]
+    if not all(k in scores for k in expected):paired[:]=False
+    else:
+        for k in expected:paired &= np.isfinite(scores[k])
     output.mkdir(parents=True)
+    paired_table=[{'model':k,'evaluation':'paired_complete_case_grouped_oof',**metrics(y[paired],p[paired])} for k,p in scores.items()]
+    pd.DataFrame(paired_table).to_csv(output/'paired_complete_case_comparison.csv',index=False)
+    write_json(output/'paired_ids.json',[r['id'] for r,use in zip(rows,paired) if use])
     table=[{'model':k,'evaluation':'exploratory_grouped_oof_not_independent_test',**metrics(y,p)} for k,p in scores.items()]
     pd.DataFrame(table).to_csv(output/'comparison.csv',index=False);write_json(output/'comparison.json',table)
     pd.DataFrame([{'id':r['id'],'group':r['group'],'label':r['label'],'model':k,'score':float(p[i]) if np.isfinite(p[i]) else None} for k,p in scores.items() for i,r in enumerate(rows)]).to_csv(output/'oof_predictions.csv',index=False)
     write_json(output/'folds.json',ledger);write_json(output/'fits.json',fits)
-    write_json(output/'receipt.json',{'rows':len(rows),'groups':len(set(groups)),'folds':4,'seed':SEED,'fits':len(fits),'oof_scores':sum(np.isfinite(v).sum().item() for v in scores.values()),'test_evaluations':0,'used_for_final_model_selection':False,'limitations':['Post-exposure exploratory cross-validation on a small selected review batch.','Single assisted reviewer; no claim of independent labels or deployment generalization.']})
+    write_json(output/'receipt.json',{'rows':len(rows),'paired_complete_case_rows':int(paired.sum()),'groups':len(set(groups)),'folds':4,'seed':SEED,'fits':len(fits),'oof_scores':sum(np.isfinite(v).sum().item() for v in scores.values()),'test_evaluations':0,'used_for_final_model_selection':False,'limitations':['Post-exposure exploratory cross-validation on a small selected review batch.','Single assisted reviewer; no claim of independent labels or deployment generalization.']})
     return table
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--records',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()

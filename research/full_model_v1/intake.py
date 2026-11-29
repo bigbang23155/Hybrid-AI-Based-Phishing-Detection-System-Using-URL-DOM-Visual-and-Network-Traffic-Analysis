@@ -48,11 +48,15 @@ def public_records(folder):
         expected_source='urlscan_phishing_verdict' if c['label']==1 else 'official_root_assumed_benign'
         if c['label_source']!=expected_source or source_label(j,c['label'],registered_domain(c['final_url']))!=c['label']:raise ValueError('unsupported_source_label')
         features=blank();features['url']=vector('url',extract_features(c['url']))
-        if 'dom' in data:features['dom']=vector('dom',extract_dom_features(data['dom'].decode('utf-8-sig'),c['final_url']))
-        if 'screenshot' in data:features['visual']=vector('visual',visual.extract(data['screenshot'])['values'])
+        missing={}
+        for kind,name in [('dom','dom'),('screenshot','visual')]:
+            if kind not in data:missing[name]='artifact_not_supplied';continue
+            try:
+                features[name]=vector(name,extract_dom_features(data[kind].decode('utf-8-sig'),c['final_url']) if name=='dom' else visual.extract(data[kind])['values'])
+            except (ValueError,UnicodeError,OSError):missing[name]='feature_extraction_failed_or_limit'
         features['http']=vector('http',network_http.extract(j)['values'])
         rows.append({'schema':SCHEMA,'id':c['id'],'group':'pending','partition':'train','label':c['label'],
-            'label_source':c['label_source'],'features':features,'domain':registered_domain(c['final_url']),
+            'label_source':c['label_source'],'features':features,'missing_reasons':missing,'domain':registered_domain(c['final_url']),
             'submitted_domain':registered_domain(c['url']),
             'html_sha256':hashlib.sha256(data['dom']).hexdigest() if 'dom' in data else None,
             'template_sha256':__import__('research.urlscan_v1.similarity',fromlist=['dom_signature']).dom_signature(data['dom'])['canonical_sha256'] if 'dom' in data else None,

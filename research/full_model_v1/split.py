@@ -7,9 +7,7 @@ import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold
 from .core import SEED,write_json
 
-def grouped_split(rows,output,*,force_train_ids=()):
-    if output.exists():raise ValueError('fresh_output_required')
-    if len(rows)<12 or min(Counter(r['label'] for r in rows).values())<6:raise ValueError('insufficient_rows_for_grouped_holdout')
+def assign_groups(rows):
     parent=list(range(len(rows)))
     def find(i):
         while parent[i]!=i:parent[i]=parent[parent[i]];i=parent[i]
@@ -28,6 +26,12 @@ def grouped_split(rows,output,*,force_train_ids=()):
     for component in components.values():
         group=hashlib.sha256('\n'.join(sorted(r['id'] for r in component)).encode()).hexdigest()
         for r in component:r['group']=group
+    return components
+
+def grouped_split(rows,output,*,force_train_ids=()):
+    if output.exists():raise ValueError('fresh_output_required')
+    if len(rows)<12 or min(Counter(r['label'] for r in rows).values())<6:raise ValueError('insufficient_rows_for_grouped_holdout')
+    components=assign_groups(rows)
     y=np.array([r['label'] for r in rows]);g=np.array([r['group'] for r in rows]);x=np.zeros(len(rows))
     forced={r['group'] for r in rows if r['id'] in force_train_ids}
     # First fold is fixed before any fitting. Exposure-linked groups remain train.

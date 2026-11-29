@@ -35,6 +35,11 @@ class CoreTests(unittest.TestCase):
     def test_only_observed_model_contributes(self):
         r=rows();e=fit_one(r,('url',),'random_forest');b={'selected_family':'random_forest','entries':{'random_forest__url':e}}
         p=predict(b,r)[0];self.assertEqual(p['used_modalities'],['url']);self.assertEqual(p['score'],p['individual_scores']['url'])
+    def test_untrained_combination_reports_only_selected_inputs(self):
+        r=rows(all_modalities=True)
+        b={'selected_family':'random_forest','entries':{ 'random_forest__'+m:fit_one(r,(m,),'random_forest') for m in ('url','http')}}
+        v=copy.deepcopy(r[0]);v['features']['dom']=[None]*len(FEATURES['dom']);v['features']['visual']=[None]*len(FEATURES['visual'])
+        p=predict(b,[v])[0];self.assertEqual(p['used_modalities'],['url']);self.assertEqual(p['late_equal_modalities'],['url','http']);self.assertEqual(p['fusion'],'feature_concatenation_with_available_subset_fallback')
     def test_all_four_model_executes(self):
         r=rows(all_modalities=True);e=fit_one(r,tuple(FEATURES),'hist_gradient_boosting')
         self.assertEqual(len(score(e,r)),len(r));self.assertTrue(np.isfinite(score(e,r)).all())

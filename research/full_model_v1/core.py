@@ -112,15 +112,17 @@ def predict(bundle,rows):
                   if fam+'__'+c in values and np.isfinite(values[fam+'__'+c][i])),None)
         # Equal probability fusion is explicit and uncalibrated. Never average a missing model.
         late=float(np.mean(list(singles.values()))) if singles else None
+        best_mods=list(entries[fam+'__'+best]['modalities']) if best else []
         p=float(values[fam+'__'+best][i]) if best else None
+        used=best_mods
         predictions.append({'id':r['id'],'score':p,'prediction':None if p is None else int(p>=.5),
             'status':'predicted' if p is not None else 'abstained_no_usable_trained_modality',
-            'fusion':'feature_concatenation_with_availability_fallback','family':fam,'late_equal_score':late,'individual_scores':singles,
+            'fusion':'feature_concatenation_with_available_subset_fallback','family':fam,'late_equal_score':late,'individual_scores':singles,
             'feature_fusion_model':best,'feature_fusion_score':float(values[fam+'__'+best][i]) if best else None,
             'available_modalities':[m for m in FEATURES if available(r,m)],
-            'used_modalities':list(singles),'untrained_modalities':[m for m in FEATURES if fam+'__'+m not in entries],
+            'used_modalities':used,'late_equal_modalities':list(singles),'untrained_modalities':[m for m in FEATURES if fam+'__'+m not in entries],
             'input_scope':r.get('label_source','unlabeled'),'calibrated_probability':False,
-            'known_training_group':r.get('group') in bundle.get('train_groups',[])})
+            'known_training_group':r.get('group') in bundle.get('train_groups',[]) or r['id'] in bundle.get('train_ids',[])})
     return predictions
 
 def run(records,output,scope):
@@ -145,7 +147,7 @@ def run(records,output,scope):
     selected=best.split('__')[0] if best else 'random_forest'
     bundle={'schema':SCHEMA,'features':FEATURES,'entries':entries,'selected_family':selected,'scope':scope,
             'selection':'validation_all_four_f1_at_0.5' if best else 'predeclared_random_forest_no_common_validation',
-            'train_groups':sorted({r['group'] for r in train}),'threshold':.5,'seed':SEED,'not_for_production':True}
+            'train_ids':sorted(r['id'] for r in train),'train_groups':sorted({r['group'] for r in train}),'inference_policy':'available-subset-v1','threshold':.5,'seed':SEED,'not_for_production':True}
     predictions=predict(bundle,records)
     for cohort,rs in [('all_available_validation',val),('paired_four_modality_validation',complete)]:
         byid={r['id']:r for r in predictions};ps=[byid[r['id']]['late_equal_score'] for r in rs]

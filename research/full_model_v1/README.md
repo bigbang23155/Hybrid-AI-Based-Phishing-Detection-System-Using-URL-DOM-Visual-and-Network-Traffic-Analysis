@@ -45,7 +45,9 @@ training are removed. A true observed zero remains a value.
 
 Inference uses the richest available trained feature combination in a fixed
 order: all four, URL+DOM+Visual, URL+DOM, URL, DOM, Visual, HTTP. An alternative
-`late_equal_score` averages only available single-modality model outputs. Scores
+`late_equal_score` averages only available single-modality model outputs. When an exact combination has no trained model, primary inference uses the richest
+trained subset and reports exactly which modalities contributed. Equal averaging
+is retained as an alternative comparison; it is not the default fallback. Scores
 are uncalibrated. All-missing input abstains. The default assisted-review family
 is RF, declared before its OOF comparison. On a new public cohort a family may be
 selected by all-four validation F1 on the common complete-case rows; selected
@@ -106,3 +108,39 @@ Open `http://127.0.0.1:8765`. The form runs actual URL or URL+saved-HTML inferen
 It does not fetch the target, execute its scripts, or invent screenshots/HTTP.
 For the four-modality route, use verified archived capture intake and `cli predict`.
 The static `demo.html` is a portable viewer for all saved actual predictions.
+
+## New capture preparation and missing-modality comparison
+
+```bash
+PYTHONPATH=src:. python -m research.full_model_v1.prepare \
+  --captures /private/decrypted-captures --manual-records /private/manual_records.jsonl \
+  --output /private/new-cohort
+PYTHONPATH=src:. python -m research.full_model_v1.cli train \
+  --records /private/new-cohort/development.jsonl --output /private/new-run \
+  --scope public_source_plus_manual_development
+PYTHONPATH=src:. python -m research.full_model_v1.stress \
+  --bundle /private/new-run/models/bundle.joblib \
+  --records /private/new-cohort/development.jsonl --output /private/missingness
+```
+
+Preparation fails if grouped partitions cannot retain both classes. Do not weaken
+the holdout guard to manufacture a score. A fit-only run remains possible on
+explicitly provisional training data, but must report no independent evaluation.
+The missingness report compares all 16 modality-presence patterns on the SAME
+complete-case validation rows and reports abstention denominators.
+
+For existing verified Collector checkpoints, the adapter also enforces the original
+integrity, same-scan and freshness contract. Unknown/stale DOM, Visual and HTTP
+fields remain unavailable; URL-only fallback is allowed when supported:
+
+```bash
+PYTHONPATH=src:. python -m research.full_model_v1.checkpoint \
+  --checkpoint /private/record.json --as-of 2026-11-29T00:00:00Z \
+  --max-age-seconds 86400 --bundle /private/new-run/models/bundle.joblib \
+  --output /private/prediction.json
+```
+
+The age limit is a caller policy, not a calibrated research threshold. Historical
+training snapshots are interpreted at their capture time, not asserted to be live
+observations. `prepare --development-only` explicitly produces a pilot fit cohort
+without claiming to create a new independent holdout.

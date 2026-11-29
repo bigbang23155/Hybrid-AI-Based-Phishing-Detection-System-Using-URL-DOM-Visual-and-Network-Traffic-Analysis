@@ -128,3 +128,46 @@ jobs:
           name: encrypted-homepage-confirmation
           path: ${{ runner.temp }}/*.enc
           retention-days: 30
+  retain_pilots:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/full-model-completion-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: gate
+        run: |
+          if git diff --quiet HEAD^ HEAD -- research/journal_dev/homepage_score_request.json; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify and retain the three original encrypted pilot archives
+        if: steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          inp=Path('research/journal_dev/pilot_digests.json')
+          root=Path(os.environ['RUNNER_TEMP'])/'original-pilots'
+          root.mkdir()
+          for record in json.loads(inp.read_bytes()):
+              path=root/(record['label']+'.zip')
+              api=f"/repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{record['id']}/zip"
+              with path.open('wb') as out:
+                  subprocess.run(['gh','api',api],stdout=out,check=True)
+              if hashlib.sha256(path.read_bytes()).hexdigest()!=record['sha256']:
+                  raise ValueError('original artifact checksum mismatch')
+          (root/'source_digests.json').write_bytes(inp.read_bytes())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.run == 'true' && success()
+        with:
+          name: three-original-encrypted-pilot-archives
+          path: ${{ runner.temp }}/original-pilots
+          retention-days: 90

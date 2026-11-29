@@ -1,0 +1,14 @@
+{
+  "rows": 28,
+  "groups": 26,
+  "folds": 4,
+  "seed": 4940429,
+  "fits": 48,
+  "oof_scores": 448,
+  "test_evaluations": 0,
+  "used_for_final_model_selection": false,
+  "limitations": [
+    "Post-exposure exploratory cross-validation on a small selected review batch.",
+    "Single assisted reviewer; no claim of independent labels or deployment generalization."
+  ]
+}

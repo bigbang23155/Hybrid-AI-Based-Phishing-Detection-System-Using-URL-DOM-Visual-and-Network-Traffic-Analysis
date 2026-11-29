@@ -54,7 +54,9 @@ jobs:
           PYTHONPATH: 'src:.'
           OMP_NUM_THREADS: '2'
           OPENBLAS_NUM_THREADS: '2'
-        run: python -m research.journal_dev.blend --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --output "$RUNNER_TEMP/blend"
+        run: |
+          python -m research.journal_dev.blend --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --output "$RUNNER_TEMP/blend"
+          python -m research.journal_dev.publication_metrics --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --blend "$RUNNER_TEMP/blend"
       - uses: actions/upload-artifact@v4
         if: success() && steps.gate.outputs.run == 'true'
         with:

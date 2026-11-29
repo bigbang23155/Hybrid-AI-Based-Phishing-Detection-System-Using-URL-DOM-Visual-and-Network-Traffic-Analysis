@@ -1,0 +1,5 @@
+label,stratum,n,errors,errors_without_forms,errors_without_password_fields,errors_with_external_sensitive_form,median_tags,median_requests
+0,complex,12,1,1,1,0,1662.5,110
+0,middle,12,0,0,0,0,673.5,66
+0,simple,6,5,5,5,0,135.5,19
+1,complex,7,1,1,1,0,1549,193

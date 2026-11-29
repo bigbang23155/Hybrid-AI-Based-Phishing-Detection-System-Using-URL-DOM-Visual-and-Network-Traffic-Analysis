@@ -1,0 +1,87 @@
+{
+  "final_artifact": {
+    "run": 46247586839,
+    "id": 15304757399,
+    "sha256": "sha256:d56b1b63d018a9682ee443f478edfcdcdcf941ea3cbe8177ffe23f50d7a42a96"
+  },
+  "fusion": {
+    "static_weight": 0.25,
+    "thresholds": {
+      "cross_source_fusion": 0.45,
+      "native_dom": 0.35,
+      "publisher_dom": 0.4,
+      "fixed_native_fusion": 0.5,
+      "static_context": 0.65
+    },
+    "training": 35,
+    "validation": 17,
+    "overlap_removed": {
+      "training": 0,
+      "validation": 0
+    },
+    "folds": 5,
+    "seed": 4941129,
+    "test_evaluations": 0,
+    "static_sha256": "690abb372e2ab28e0adffd1ca9e5f633f5fd42a0a4a4f92a1eccf779581c88cf",
+    "native_sha256": "a3da9bdb3f4e1399d371a62aea3f3052e79678e9244660e28325b9b77bdf34c6"
+  },
+  "http": {
+    "recipe": "http54",
+    "components": [
+      "http54"
+    ],
+    "training_cut": 0.5,
+    "training_domains": 35,
+    "native_weights_sha256": "a3da9bdb3f4e1399d371a62aea3f3052e79678e9244660e28325b9b77bdf34c6",
+    "test_evaluations": 0
+  },
+  "cohorts": [
+    {
+      "kind": "homepage",
+      "received": 30,
+      "retained": 30,
+      "requests": 298,
+      "stop": "candidates_exhausted",
+      "static_weights": "690abb372e2ab28e0adffd1ca9e5f633f5fd42a0a4a4f92a1eccf779581c88cf",
+      "native_weights": "a3da9bdb3f4e1399d371a62aea3f3052e79678e9244660e28325b9b77bdf34c6",
+      "possible_overlap_with_first_control_pilot": true,
+      "independent_test_evaluations": 0
+    },
+    {
+      "kind": "complex",
+      "received": 8,
+      "retained": 7,
+      "requests": 360,
+      "stop": "request_budget_exhausted",
+      "static_weights": "690abb372e2ab28e0adffd1ca9e5f633f5fd42a0a4a4f92a1eccf779581c88cf",
+      "native_weights": "a3da9bdb3f4e1399d371a62aea3f3052e79678e9244660e28325b9b77bdf34c6",
+      "possible_overlap_with_first_control_pilot": true,
+      "independent_test_evaluations": 0
+    }
+  ],
+  "blind_review": {
+    "sampled_per_class": 7,
+    "total": 14,
+    "subgroup": "complex pages",
+    "human_judgments": 0,
+    "labels_changed": 0,
+    "reference_labels_visible_in_blind_packet": false
+  },
+  "simple_review_index": 12,
+  "inference_replay": {
+    "homepage_http": 30,
+    "homepage": 30,
+    "complex_http": 7,
+    "complex": 7,
+    "url_only_replayed": true,
+    "empty_abstains": true,
+    "reserved_test_evaluations": 0
+  },
+  "protocol_commits": {
+    "fusion": "9582fe254b868b5b2fb49b0f13efbcdeb97ac321",
+    "additional_complex_phishing": "b6625c6090c7c372ddcc53f8355aeb26427204d0",
+    "visual_margin": "d8508ad3a9cb5e40fa9635bbcd838614ad5ca9d7",
+    "http_selection": "3c91cb8de0d1856f0cbfaa2bdc82b39289512299"
+  },
+  "reserved_test_evaluations": 0
+}

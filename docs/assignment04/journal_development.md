@@ -1,5 +1,7 @@
 # Journal development checkpoint
 
+The [multisource follow-up and downloadable development models](journal_development_public.md) reports the subsequent paired temporal, homepage and complex-phishing evaluations.
+
 The goal is to measure false positives on simple benign pages and missed complex phishing pages while preserving the new 25-case independent test. The ordinary 25-case **development** validation set is a different partition. No final evaluation was run.
 
 ## New training and static validation

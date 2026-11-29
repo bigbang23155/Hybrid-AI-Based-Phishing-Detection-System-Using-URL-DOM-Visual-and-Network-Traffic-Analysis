@@ -1,0 +1,93 @@
+{
+  "status": "isolated_provisional_fit_completed",
+  "policy": "single-human-assisted-pilot-v1",
+  "finished_at_utc": "2026-11-29T01:42:10.746246+00:00",
+  "execution": "local_executor",
+  "source_commit": "281e7883f9ee1a29063826864ac83e9b15cc32d2",
+  "reviews": 54,
+  "human_label_counts": {
+    "0": 25,
+    "1": 20,
+    "uncertain": 9
+  },
+  "held_rows": 25,
+  "provisional_consensus": 29,
+  "duplicate_rows": 1,
+  "fitted_rows": 28,
+  "fitted_classes": {
+    "0": 18,
+    "1": 10
+  },
+  "fitted_groups": 26,
+  "seed": 4941401,
+  "model_fits": [
+    {
+      "model": "random_forest",
+      "modality": "url_only",
+      "feature_count": 18,
+      "model_sha256": "5974879963e91a06ac44097478c2808bb68d856760d033b96bbe06e539988c9f",
+      "serialization_verified": true
+    },
+    {
+      "model": "random_forest",
+      "modality": "dom_only",
+      "feature_count": 23,
+      "model_sha256": "c6fc370e0360d10579520367efef3287eb4acc854c5a010a8096d4a473c2d022",
+      "serialization_verified": true
+    },
+    {
+      "model": "random_forest",
+      "modality": "url_dom",
+      "feature_count": 41,
+      "model_sha256": "ef95fe16c0e5bf845b123cbf6fbd1419bed41d6261f4a8497092ff344f225a72",
+      "serialization_verified": true
+    },
+    {
+      "model": "gradient_boosting",
+      "modality": "url_only",
+      "feature_count": 18,
+      "model_sha256": "8de1f2966ecc169c21f5f88540878d79c90c4d12c33e57c77a741bbe5e237d85",
+      "serialization_verified": true
+    },
+    {
+      "model": "gradient_boosting",
+      "modality": "dom_only",
+      "feature_count": 23,
+      "model_sha256": "b05692835a77b81cd6e1a0818eea344e77f2780ed0374a12caeeac4dfcbda6a3",
+      "serialization_verified": true
+    },
+    {
+      "model": "gradient_boosting",
+      "modality": "url_dom",
+      "feature_count": 41,
+      "model_sha256": "64f66b42c22f7a457ca491f7002a3caea0054a95cfe46d4450781b452f5f7f9d",
+      "serialization_verified": true
+    }
+  ],
+  "metrics": null,
+  "validation_evaluations": 0,
+  "test_evaluations": 0,
+  "formal_label_adoptions": 0,
+  "human_reviewer_count": 1,
+  "independent_blind_review": false,
+  "frozen_files_verified": 75,
+  "input_hashes": {
+    "full_csv": "6e4e442cce3fc8231365a010db5012aa04724c004a360ef668dddf8adaacba4c",
+    "public_csv": "60c3236380da356c991b8b44c98cfda93766b2c2fd0cd41c4e9144fda584e7d9",
+    "private_features": "f0538cc31fb74b367998fd4dcceada2f36fd341a2390b5358bbfa8f8c95be286",
+    "implementation": "dd89ce5dd61522bc56eed75b82d536a59fa4498358f49efa91d919ac226ac58b",
+    "protocol": "87921b6ea26539fce6d2a31111aab0fe882205c2cac2e57fac3891d50eed7167"
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2",
+    "tldextract": "5.3.0"
+  },
+  "limitations": [
+    "All 54 records originate in historical validation; fitted rows must never validate these pilot models.",
+    "One human reviewer assisted by AI; no independent two-human adjudication or exact capture timestamps.",
+    "Selected review batch, not random or representative; no accuracy/generalization claim.",
+    "No historical baseline retraining, four-modality training, production promotion, or test evaluation."
+  ]
+}

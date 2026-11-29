@@ -1,0 +1,4 @@
+-r ../full_model_v1/requirements.txt
+lxml==6.1.1
+pyarrow==26.0.1
+scipy==1.17.0

@@ -75,7 +75,7 @@ def extra_base(old, previous, seen):
             seen.add(v, s, n)
 
 
-def ingest(shards, old, previous, output):
+def ingest(shards, old, previous, output, previous_shards=None):
     output.mkdir(parents=True, exist_ok=False)
     doms, contents, templates, _, _ = read_index(
         Path("research/journal_dev/native_request.json")
@@ -87,7 +87,7 @@ def ingest(shards, old, previous, output):
         (r["shard"], r["source_row"]): r
         for r in read_rows(previous / "supplement.jsonl")
     }
-    previous_shards = shards.parent.parent / "release_inputs/shards"
+    previous_shards = previous_shards or shards.parent.parent / "release_inputs/shards"
     for fname in sorted({k[0] for k in prior}):
         offset = 0
         for batch in pq.ParquetFile(previous_shards / fname).iter_batches(
@@ -227,4 +227,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     for k in ("shards", "old", "previous", "output"):
         p.add_argument("--" + k, type=Path, required=True)
+    p.add_argument("--previous-shards", type=Path)
     ingest(**vars(p.parse_args()))

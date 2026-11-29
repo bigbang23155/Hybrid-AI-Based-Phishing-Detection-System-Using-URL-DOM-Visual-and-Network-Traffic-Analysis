@@ -290,6 +290,8 @@ def run(model, static, native, previous, previous_shards, output, fresh=None):
             "old_native": [r for r in a if r["partition"] == "diagnostic"],
             "old_static": previous_static(previous, previous_shards),
         }
+    if spec.get("previous_diagnostic_rows"):
+        datasets.pop("old_native", None)
     d = pd.concat(
         [table(b, rs, name) for name, rs in datasets.items() if rs], ignore_index=True
     )

@@ -119,12 +119,17 @@ def estimator(family):
     )
 
 
-def fit_group(rows, specs, weights_by_cell):
+def fit_group(
+    rows, specs, weights_by_cell, seed=SEED, stratify_cells=False, fit_all=True
+):
     groups = np.array([r["group"] for r in rows])
     labels = np.array([r["label"] for r in rows])
     levels = np.array([stratum(r["features"]["dom"][0]) for r in rows])
-    cv = StratifiedGroupKFold(5, shuffle=True, random_state=SEED)
-    folds = list(cv.split(labels, labels, groups))
+    cv = StratifiedGroupKFold(5, shuffle=True, random_state=seed)
+    strata = (
+        [str(y) + "-" + s for y, s in zip(labels, levels)] if stratify_cells else labels
+    )
+    folds = list(cv.split(labels, strata, groups))
     full = {}
     oof = {}
     ledger = []
@@ -148,7 +153,8 @@ def fit_group(rows, specs, weights_by_cell):
 
         for tr, va in folds:
             oof[name][va] = fitted(tr).predict_proba(x[va])[:, 1]
-        full[name] = (rep, fitted(np.arange(len(rows))))
+        if fit_all:
+            full[name] = (rep, fitted(np.arange(len(rows))))
     return full, oof, ledger
 
 

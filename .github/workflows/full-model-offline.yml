@@ -22,7 +22,7 @@ jobs:
       - name: Inspect source formatting for the integrated visual inference changes
         run: |
           python -m pip install --quiet ruff==0.14.1
-          files="research/journal_dev/blend.py research/journal_dev/blind_challenge.py research/journal_dev/commercial_controls.py research/journal_dev/homepage_score.py research/journal_dev/public_capture.py research/journal_dev/public_fit.py research/journal_dev/public_predict.py research/journal_dev/public_static.py research/journal_dev/publication_metrics.py research/journal_dev/url_adaptation.py research/journal_dev/visual_complement.py research/journal_dev/visual_replication.py"
+          files="research/journal_dev/blend.py research/journal_dev/blind_challenge.py research/journal_dev/commercial_controls.py research/journal_dev/homepage_score.py research/journal_dev/public_capture.py research/journal_dev/public_fit.py research/journal_dev/public_predict.py research/journal_dev/public_static.py research/journal_dev/publication_metrics.py research/journal_dev/url_adaptation.py research/journal_dev/visual_complement.py research/journal_dev/visual_replication.py research/journal_dev/bundle_check.py"
           ruff check --select F,I --fix $files
           ruff format $files
           python - <<'PY'

@@ -26,11 +26,21 @@ def verified(folder, filename, manifest="manifest.json"):
     return joblib.load(path), info["weights_sha256"]
 
 
-def emit_scores(rows, static, native=None, blend=None, lexical=None, visual=None, visual_margin=False):
+def emit_scores(
+    rows,
+    static,
+    native=None,
+    blend=None,
+    lexical=None,
+    visual=None,
+    visual_margin=False,
+):
     sr, ss = verified(static, "static_heads.joblib")
     nr, ns = verified(native / "model", "heads.joblib") if native else (None, None)
     lx, _ = verified(lexical, "url_only.joblib") if lexical else (None, None)
-    image_heads, _ = verified(visual, "visual_models.joblib") if visual else (None, None)
+    image_heads, _ = (
+        verified(visual, "visual_models.joblib") if visual else (None, None)
+    )
     recipe = json.loads((blend / "policy.json").read_bytes()) if blend else None
     if recipe and (ss != recipe["static_sha256"] or ns != recipe["native_sha256"]):
         raise ValueError("policy refers to different component weights")
@@ -111,12 +121,16 @@ def emit_scores(rows, static, native=None, blend=None, lexical=None, visual=None
                     continue
                 value = head.predict_proba(visual_matrix([r], name))[0, 1]
                 add("multisource_" + name, value, threshold)
-            if recommended not in result or recommended == "native_visual":
+            if has["url"] and not has["dom"]:
+                recommended = "multisource_url_visual"
+            elif recommended not in result or recommended == "native_visual":
                 recommended = "multisource_visual"
             if "cross_source_fusion" in result:
                 base = result["cross_source_fusion"]
                 image = result["multisource_visual"]
-                margin = augmented(base["score"], base["threshold"], image["score"], image["threshold"])
+                margin = augmented(
+                    base["score"], base["threshold"], image["score"], image["threshold"]
+                )
                 add("source_fusion_plus_visual_margin", margin, 0.0)
                 if visual_margin:
                     recommended = "source_fusion_plus_visual_margin"
@@ -155,5 +169,7 @@ if __name__ == "__main__":
         else [record(a.url, a.html.read_text() if a.html else None, a.capture)]
     )
     with a.output.open("x") as f:
-        for item in emit_scores(rows, a.static, a.native, a.blend, a.lexical, a.visual, a.visual_margin):
+        for item in emit_scores(
+            rows, a.static, a.native, a.blend, a.lexical, a.visual, a.visual_margin
+        ):
             f.write(json.dumps(item, allow_nan=False) + "\n")

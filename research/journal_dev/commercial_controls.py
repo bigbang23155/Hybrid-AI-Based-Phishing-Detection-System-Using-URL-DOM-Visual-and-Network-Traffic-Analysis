@@ -16,7 +16,7 @@ from research.submission_v3.paired_archive import is_control_home
 UCI_SHA = "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"
 
 
-def build(source, index, output):
+def build(source, index, output, limit=3600):
     if hashlib.sha256(source.read_bytes()).hexdigest() != UCI_SHA:
         raise ValueError("unexpected UCI data revision")
     config = json.loads(index.read_text())
@@ -42,7 +42,7 @@ def build(source, index, output):
     roots = sorted(
         (d for d in candidates - positive if digest(d) not in known),
         key=lambda d: digest("uci-capture-controls-494:" + d),
-    )[:3600]
+    )[:limit]
     if not roots:
         raise ValueError("empty control frame")
     entry["official_gov_domains"] = roots

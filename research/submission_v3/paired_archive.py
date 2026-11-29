@@ -513,6 +513,8 @@ def run(index, output, client):
             for h in hits:
                 u = h.get("_id")
                 domain = registered_domain(h.get("page", {}).get("url", ""))
+                if controls and not all(is_control_home((h.get(k) or {}).get("url", ""), official_gov) for k in ("page","task")):
+                    continue
                 if not u or u in seen or not domain or digest(domain) in domains:
                     continue
                 seen.add(u)

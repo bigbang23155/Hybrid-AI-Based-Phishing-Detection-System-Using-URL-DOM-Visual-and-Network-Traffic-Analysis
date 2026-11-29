@@ -1,0 +1,97 @@
+name: Frozen public models on external homepage controls
+on:
+  pull_request:
+    paths:
+      - 'research/journal_dev/homepage_score_request.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/full-model-completion-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: gate
+        run: |
+          if git diff --quiet HEAD^ HEAD -- research/journal_dev/homepage_score_request.json; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "static=$(jq -r .public_static_run research/journal_dev/homepage_score_request.json)" >> "$GITHUB_OUTPUT"
+            echo "temporal=$(jq -r .public_temporal_run research/journal_dev/homepage_score_request.json)" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.gate.outputs.static }}
+          name: static-training-features-predictions-and-weights
+          path: ${{ runner.temp }}/frozen-static
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.gate.outputs.temporal }}
+          name: public-temporal-features-predictions-and-weights
+          path: ${{ runner.temp }}/frozen-temporal
+      - if: steps.gate.outputs.run == 'true'
+        run: |
+          python -m pip install -r research/journal_dev/requirements.txt
+          curl -fsSL --retry 2 https://archive.ics.uci.edu/static/public/967/data.csv -o "$RUNNER_TEMP/uci.csv"
+      - name: Fit the registered source blend on training-fold scores and compare temporal predictions
+        if: steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: python -m research.journal_dev.blend --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --output "$RUNNER_TEMP/blend"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: cross-source-fusion-policy-and-paired-results
+          path: ${{ runner.temp }}/blend
+          retention-days: 90
+      - name: Score frozen models on additional homepage controls
+        if: steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          URLSCAN_API_KEY: ${{ secrets.URLSCAN_API_KEY }}
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          umask 077
+          python -m research.journal_dev.homepage_score --source "$RUNNER_TEMP/uci.csv" --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --policy "$RUNNER_TEMP/blend" --output "$RUNNER_TEMP/controls" --raw "$RUNNER_TEMP/archived"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: external-homepage-features-and-predictions
+          path: ${{ runner.temp }}/controls
+          retention-days: 90
+      - name: Encrypt the evidence
+        if: success() && steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python - <<'PY'
+          from research.urlscan_v1.secure_store import seal_directory
+          from pathlib import Path
+          import os
+          root=Path(os.environ['RUNNER_TEMP'])
+          seal_directory(root/'archived',root/'controls.enc',Path('research/urlscan_v1/config/evidence-recipient.pem'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: encrypted-homepage-confirmation
+          path: ${{ runner.temp }}/controls.enc
+          retention-days: 30

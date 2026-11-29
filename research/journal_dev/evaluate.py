@@ -53,7 +53,8 @@ def table(bundle, rows, cohort):
     rows = inference_rows(rows)
     n = len(rows)
     primary, cut, route = predict(bundle, rows)
-    methods = {"candidate": (primary, cut)}
+    gs, gt, _ = predict(bundle, rows, "guarded")
+    methods = {"candidate": (primary, cut), "guarded": (gs, gt)}
     for label, mode in [
         ("v31", "corrected_fusion"),
         ("v31_dom", "corrected_dom"),

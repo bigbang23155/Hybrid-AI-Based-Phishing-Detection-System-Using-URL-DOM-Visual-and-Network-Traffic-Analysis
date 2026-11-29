@@ -66,6 +66,11 @@ if __name__ == "__main__":
     p.add_argument("--html", type=Path)
     p.add_argument("--model", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--policy",
+        choices=["research_candidate", "guarded"],
+        default="research_candidate",
+    )
     a = p.parse_args()
     if a.html and not a.url:
         p.error("--html requires --url")
@@ -74,7 +79,7 @@ if __name__ == "__main__":
         if a.records
         else [record(a.url, a.html.read_text() if a.html else None, a.capture)]
     )
-    s, t, route = predict(load_model(a.model), rs)
+    s, t, route = predict(load_model(a.model), rs, a.policy)
     with a.output.open("x") as fp:
         for r, v, c, k in zip(rs, s, t, route):
             fp.write(

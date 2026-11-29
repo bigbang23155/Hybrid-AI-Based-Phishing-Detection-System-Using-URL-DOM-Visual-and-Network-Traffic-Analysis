@@ -87,6 +87,7 @@ def confirm(directory, static, native, output):
             seen.add(r.get("visible_hash"), r["sketch"], r["struct_size"])
     accepted = []
     excluded = []
+    orientation_drift = {}
     for r in read_rows(directory / "records.jsonl"):
         folder = directory / r["id"]
         for file, key in [
@@ -150,12 +151,37 @@ def confirm(directory, static, native, output):
             ("visual", vector("visual", visual_features(im))),
             ("http", vector("http", http_features(scan))),
         ]:
-            np.testing.assert_allclose(
-                np.array(values, dtype=float),
-                np.array(r["features"][k], dtype=float),
-                atol=1e-9,
-                equal_nan=True,
-            )
+            actual = np.array(values, dtype=float)
+            remote = np.array(r["features"][k], dtype=float)
+            # Normalized gradient bins can exchange a tiny weight for a pixel
+            # on an orientation boundary across CPU implementations. Verify the
+            # image hash first and check every other feature with the strict tolerance.
+            if k == "visual":
+                from research.full_model_v2.features import FEATURES
+
+                bins = np.array(
+                    [
+                        name.startswith("gradient_orientation_")
+                        for name in FEATURES["visual"]
+                    ]
+                )
+                np.testing.assert_allclose(
+                    actual[~bins], remote[~bins], rtol=1e-7, atol=1e-9, equal_nan=True
+                )
+                np.testing.assert_allclose(
+                    actual[bins], remote[bins], rtol=0, atol=1e-4
+                )
+                np.testing.assert_allclose(
+                    actual[bins].sum(), remote[bins].sum(), rtol=0, atol=1e-9
+                )
+                diff = float(np.max(np.abs(actual[bins] - remote[bins])))
+                if diff > 1e-9:
+                    orientation_drift[r["id"]] = diff
+            else:
+                np.testing.assert_allclose(
+                    actual, remote, rtol=1e-7, atol=1e-9, equal_nan=True
+                )
+            r["features"][k] = values
         r["negative_sector"] = (
             "academic"
             if r["label"] == 0 and not registered_domain(end).endswith(".gov")
@@ -177,6 +203,8 @@ def confirm(directory, static, native, output):
                 "received": len(accepted) + len(excluded),
                 "retained": len(accepted),
                 "excluded_ids": excluded,
+                "orientation_bin_max_abs_drift_by_case": orientation_drift,
+                "scoring_vectors": "re-extracted on local CPU from hash-verified bytes",
                 "reason": "overlap with prior and fresh cohorts or near duplicate",
             },
             indent=2,

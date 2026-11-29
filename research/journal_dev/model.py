@@ -316,7 +316,9 @@ def inference_rows(rows):
     return [dict(r, partition="inference") for r in rows]
 
 
-def predict(bundle, rows):
+def predict(bundle, rows, policy="research_candidate"):
+    if policy not in ("research_candidate", "guarded"):
+        raise ValueError("unknown policy")
     rows = inference_rows(rows)
     validate(rows)
     oldp, oldt = infer(bundle["previous"], rows)
@@ -350,6 +352,11 @@ def predict(bundle, rows):
                 bundle["native_cuts"][key],
                 "native_fusion",
             )
+    if policy == "guarded":
+        full = usable(rows, MODS)
+        score[full] = oldp[full]
+        cuts[full] = np.broadcast_to(oldt, len(rows))[full]
+        route[full] = "retained_v31_full_capture"
     return score, cuts, route
 
 

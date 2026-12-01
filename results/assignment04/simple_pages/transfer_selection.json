@@ -1,0 +1,48 @@
+{
+  "selected": {
+    "family": "logistic",
+    "alpha": 0.75,
+    "n": 24,
+    "fp": 1,
+    "fn": 1,
+    "tn": 12,
+    "tp": 10,
+    "balanced_accuracy": 0.916083916083916,
+    "feasible": true
+  },
+  "training_rows": 95,
+  "training_simple": {
+    "n": 24,
+    "fp": 12,
+    "fn": 2,
+    "tn": 1,
+    "tp": 9
+  },
+  "fit_groups": 95,
+  "folds": 4,
+  "alpha": 0.75,
+  "native_network_feature_names": [
+    "primary_response_domain_matches",
+    "post_fraction",
+    "offsite_post_fraction",
+    "first_party_fraction",
+    "document_fraction",
+    "subresource_error_fraction",
+    "redirect_chain_log",
+    "redirect_cross_fraction",
+    "script_first_party_fraction",
+    "logged_third_party_diversity",
+    "main_security_headers_observed",
+    "main_security_headers_fraction"
+  ],
+  "promotion_checks": {
+    "hard": false,
+    "ordinary": true,
+    "remainder": true,
+    "extra_archives": false,
+    "coverage": false,
+    "pair_benefit": false,
+    "training_feasible": true
+  },
+  "promote": false
+}

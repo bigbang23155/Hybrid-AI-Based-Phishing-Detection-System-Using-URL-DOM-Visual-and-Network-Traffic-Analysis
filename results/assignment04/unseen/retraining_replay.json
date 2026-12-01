@@ -1,0 +1,33 @@
+{
+  "predictions.csv": {
+    "rows": 321,
+    "max_numeric_delta": 2.220446049250313e-16,
+    "identical_bytes": false
+  },
+  "subgroup_metrics.csv": {
+    "rows": 116,
+    "max_numeric_delta": 0,
+    "identical_bytes": true
+  },
+  "matched_metrics.csv": {
+    "rows": 7,
+    "max_numeric_delta": 0,
+    "identical_bytes": true
+  },
+  "paired_changes.csv": {
+    "rows": 13,
+    "max_numeric_delta": 0,
+    "identical_bytes": true
+  },
+  "form_predictions.csv": {
+    "rows": 551,
+    "max_numeric_delta": 0,
+    "identical_bytes": true
+  },
+  "form_comparison.csv": {
+    "rows": 10,
+    "max_numeric_delta": 0,
+    "identical_bytes": true
+  },
+  "frozen_models_identical": true
+}

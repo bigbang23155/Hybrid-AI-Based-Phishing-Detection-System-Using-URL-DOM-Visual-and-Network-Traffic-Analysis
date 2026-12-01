@@ -1,0 +1,14 @@
+﻿panel,before,after,n,fixed,new_errors,exact_p
+old63,previous_visual,selected,63,29,0,3.725290298461914e-09
+old63,previous_hybrid,selected,63,27,0,1.4901161193847656e-08
+old63,global_only,two_views,63,2,2,1.0
+old63,static,selected,63,0,0,1.0
+old63,hybrid_no_history,history_challenger,63,0,0,1.0
+new,previous_visual,selected,112,47,2,4.355626970209414e-12
+new,previous_hybrid,selected,112,45,2,1.6044054973463062e-11
+new,global_only,two_views,112,7,5,0.7744140625
+new,static,selected,112,0,0,1.0
+new,hybrid_no_history,history_challenger,112,0,0,1.0
+public_holdout,static,selected,102,0,0,1.0
+public_holdout,hybrid_no_history,history_challenger,102,0,0,1.0
+http_replay,frozen_four,integrated_four,44,0,2,0.5

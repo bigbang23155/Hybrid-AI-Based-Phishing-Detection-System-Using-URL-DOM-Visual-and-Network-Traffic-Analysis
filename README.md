@@ -1,5 +1,7 @@
 # Hybrid Phishing Detection Project
 
+[Assignment 04 report, offline demonstration and reproduction instructions](docs/assignment04/course_handoff.md)
+
 ## Current Assignment 03 submission
 
 Updated 21 October 2026. The URL baseline, static DOM extractor and same-sample URL-only / DOM-only / URL + DOM development comparisons are complete. Start with the [submission index](docs/submission03/README.md), [English progress report](docs/submission03/progress_report.md), and [dataset and feature documentation](docs/submission03/dataset_and_features.md).
@@ -77,7 +79,7 @@ Because preparation constructs every Tranco record with an `https://` scheme, th
 `uses_https` feature contains source-specific collection bias and must not be
 interpreted as an independently observed security property for those records.
 
-## Assignment 02: model and sampling foundation
+## 02: model and sampling foundation
 
 Current status (September 26, 2026): the existing Assignment 02 implementation is
 preserved and revised. No approved Dataset v2 exists and no formal model metrics
@@ -142,7 +144,7 @@ PYTHONPATH=src python -m phishing_url.experiment predict \
   'https://example.com/'
 ```
 
-## Assignment 03 Phase 1: complete and freeze the URL baseline
+## 03 Phase 1: complete and freeze the URL baseline
 
 Assignment 03 starts by completing the URL-only baseline before DOM work. The
 development protocol now compares Logistic Regression, Decision Tree, Random

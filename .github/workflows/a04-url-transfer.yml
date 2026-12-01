@@ -1,0 +1,54 @@
+name: Multisource URL error correction
+on:
+  pull_request:
+    paths: ['research/multimodal_dev/url_transfer_protocol.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lexical:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/full-model-completion-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: gate
+        run: |
+          if git diff --quiet HEAD^ HEAD -- research/multimodal_dev/url_transfer_protocol.json; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46244261877
+          name: static-training-features-predictions-and-weights
+          path: ${{ runner.temp }}/public-static
+      - if: steps.gate.outputs.run == 'true'
+        run: |
+          python -m pip install -r research/multimodal_dev/requirements.txt
+          curl -fsSL --retry 2 https://archive.ics.uci.edu/static/public/967/data.csv -o "$RUNNER_TEMP/uci.csv"
+      - name: Train and compare fixed lexical candidates using domain-held-out rows from both sources
+        if: steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+        run: |
+          python -m research.multimodal_dev.url_adaptation --source "$RUNNER_TEMP/uci.csv" --static "$RUNNER_TEMP/public-static" --output "$RUNNER_TEMP/url-outputs"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: multisource-url-weights-features-and-predictions
+          path: ${{ runner.temp }}/url-outputs
+          retention-days: 90

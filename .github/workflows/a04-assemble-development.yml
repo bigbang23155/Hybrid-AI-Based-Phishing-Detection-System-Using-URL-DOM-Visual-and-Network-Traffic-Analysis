@@ -1,0 +1,101 @@
+name: Assemble and replay multimodal development outputs
+on:
+  pull_request:
+    paths: ['research/multimodal_dev/bundle_request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  deliver:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/full-model-completion-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: gate
+        run: |
+          if git diff --quiet HEAD^ HEAD -- research/multimodal_dev/bundle_request.json; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46244261877
+          name: static-training-features-predictions-and-weights
+          path: ${{ runner.temp }}/study/static
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46244146592
+          name: public-temporal-features-predictions-and-weights
+          path: ${{ runner.temp }}/study/temporal
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46245299495
+          name: multisource-url-weights-features-and-predictions
+          path: ${{ runner.temp }}/study/lexical
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46246060327
+          name: screenshot-domain-pairs-weights-and-predictions
+          path: ${{ runner.temp }}/study/visual
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46245819021
+          name: cross-source-fusion-policy-and-paired-results
+          path: ${{ runner.temp }}/study/blend
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46245819021
+          name: external-homepage-features-and-predictions
+          path: ${{ runner.temp }}/study/homepage
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46245819021
+          name: complex-phishing-features-and-predictions
+          path: ${{ runner.temp }}/study/complex
+      - name: Evaluate case-level visual complementarity and verify served predictions
+        if: steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          python -m pip install -r research/multimodal_dev/requirements.txt
+          root="$RUNNER_TEMP/study"
+          cp research/multimodal_dev/BUNDLE.md "$root/README.md"
+          cp research/multimodal_dev/bundle_request.json "$root/upstream.json"
+          cp docs/assignment04/multimodal_development.md "$root/lab_checkpoint.md"
+          cp results/multimodal_dev/verified_development.csv "$root/lab_verified_development.csv"
+          cp results/multimodal_dev/refined_freeze.json "$root/lab_model_fingerprint.json"
+          python -m research.multimodal_dev.http_selection --native "$root/temporal" --negative "$root/homepage" --positive "$root/complex" --output "$root/http"
+          python -m research.multimodal_dev.visual_complement --visual "$root/visual" --negative "$root/homepage" --positive "$root/complex" --output "$root/visual_complement"
+          python -m research.multimodal_dev.bundle_check "$root"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: a04-development-data-weights-and-predictions
+          path: ${{ runner.temp }}/study
+          retention-days: 90

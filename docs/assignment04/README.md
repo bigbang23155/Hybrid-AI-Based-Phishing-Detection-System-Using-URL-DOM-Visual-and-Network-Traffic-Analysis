@@ -1,6 +1,8 @@
 # Assignment 04: offline foundation progress
 
-For research after the submission candidate, see the [multisource development results and model downloads](journal_development_public.md).
+[Current Assignment 04 handoff and demonstration](course_handoff.md). This page records the earlier foundation milestone.
+
+For research after the submission candidate, see the [multisource development results and model downloads](multimodal_development_public.md).
 
 For the earlier submission candidate, see [the development results](submission_development_v3.md). They cover the trained four-modality pipeline, disjoint validation cohorts, paired error analysis and the reserved 25-record test.
 

@@ -1,0 +1,11 @@
+﻿panel,policy,normal,phishing,fp,fn,benign_saved,phish_lost
+all,frozen,253,44,186,14,0,0
+all,origin_detail,253,44,79,14,107,0
+visible,frozen,126,30,102,8,0,0
+visible,origin_detail,126,30,35,8,67,0
+matched,frozen,38,38,27,11,0,0
+matched,origin_detail,38,38,13,11,14,0
+ranked,frozen,233,1,171,0,0,0
+ranked,origin_detail,233,1,66,0,105,0
+unranked,frozen,20,43,15,14,0,0
+unranked,origin_detail,20,43,13,14,2,0

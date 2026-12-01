@@ -1,0 +1,15 @@
+﻿panel,policy,n,both_correct,phish_ranks_higher
+fresh_matched,frozen,24,1,9
+original,frozen,7,1,5
+fresh_matched,threshold_strict,24,1,9
+original,threshold_strict,7,1,5
+fresh_matched,threshold_relaxed,24,1,9
+original,threshold_relaxed,7,1,5
+fresh_matched,pixels_strict,24,4,11
+original,pixels_strict,7,1,4
+fresh_matched,pixels_relaxed,24,4,11
+original,pixels_relaxed,7,1,4
+fresh_matched,origin_strict,24,4,10
+original,origin_strict,7,1,5
+fresh_matched,origin_relaxed,24,5,11
+original,origin_relaxed,7,1,4

@@ -1,0 +1,17 @@
+﻿source,role,head,pairs,fp,fn,ordered,ties,both_right
+PhishingEval_HTML_PNG,login,visual,2,2,0,1,0,0
+PhishingEval_HTML_PNG,login,context,2,1,0,1,0,1
+PhishingEval_HTML_PNG,redirect,visual,0,0,0,0,0,0
+PhishingEval_HTML_PNG,redirect,context,0,0,0,0,0,0
+PhishingEval_HTML_PNG,sparse_home,visual,0,0,0,0,0,0
+PhishingEval_HTML_PNG,sparse_home,context,0,0,0,0,0,0
+PhishingEval_HTML_PNG,all,visual,2,2,0,1,0,0
+PhishingEval_HTML_PNG,all,context,2,1,0,1,0,1
+HF_redirect_PNG,login,visual,0,0,0,0,0,0
+HF_redirect_PNG,redirect,visual,6,4,0,6,0,2
+HF_redirect_PNG,sparse_home,visual,0,0,0,0,0,0
+HF_redirect_PNG,all,visual,6,4,0,6,0,2
+HF_role_PNG,login,visual,5,4,0,4,0,1
+HF_role_PNG,redirect,visual,0,0,0,0,0,0
+HF_role_PNG,sparse_home,visual,33,14,4,29,0,15
+HF_role_PNG,all,visual,38,18,4,33,0,16

@@ -355,11 +355,11 @@ def read_index(index):
 def run(index, output, client):
     domains, content, templates, images, official_gov = read_index(index)
     config = json.loads(index.read_text())
-    topup = config.get("protocol") == "journal-positive-topup-v1"
-    controls = config.get("protocol") == "journal-independent-homepage-controls-v1"
-    mixed = config.get("protocol") == "journal-public-temporal-v1"
+    topup = str(config.get("protocol", "")).partition("-")[2] == "positive-topup-v1"
+    controls = str(config.get("protocol", "")).partition("-")[2] == "independent-homepage-controls-v1"
+    mixed = str(config.get("protocol", "")).partition("-")[2] == "public-temporal-v1"
     homepage_roots = set(config.get("homepage_roots", [])) if mixed else set()
-    general = config.get("protocol") == "journal-stratified-dev-v1" or topup or controls or mixed
+    general = str(config.get("protocol", "")).partition("-")[2] == "stratified-dev-v1" or topup or controls or mixed
     window = config.get("window", WINDOW)
     cells = Counter()
     control_cells = Counter()

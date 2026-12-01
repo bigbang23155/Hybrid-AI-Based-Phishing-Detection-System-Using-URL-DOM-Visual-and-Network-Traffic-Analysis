@@ -1,0 +1,15 @@
+{
+  "purpose": "Separate public reproducibility experiment with a fresh fit, distinct from the 160-case corrective model.",
+  "train": [
+    "2026-10-30",
+    "2026-11-12"
+  ],
+  "validation": [
+    "2026-11-16",
+    "2026-11-28"
+  ],
+  "operating_threshold": 0.5,
+  "choice": "One pre-specified joint/HTTP/DOM blend. Compare all standalone heads, 20/42/54-feature logistic HTTP models, paired domain bootstrap, all retained cases.",
+  "selection": "12 per class/complexity if available, both windows. Up to six institutional and six UCI publisher homepages per negative complexity stratum. Both windows use the same policy and one record per domain. UCI controls require an HTTPS homepage, matching normalized UCI host, same scan hostname and a lack of archive malicious verdict. At most 360 archive GETs in each window.",
+  "test_evaluations": 0
+}

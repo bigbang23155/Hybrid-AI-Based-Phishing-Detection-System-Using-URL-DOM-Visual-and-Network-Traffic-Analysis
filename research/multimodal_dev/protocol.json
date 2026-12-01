@@ -1,0 +1,28 @@
+{
+  "purpose": "Exploratory development only. Keep the independent 25-row test sealed.",
+  "previous_release": "d83bcea1282ee37f8454c7ecec4505d43d1242dc",
+  "modalities": [
+    "URL",
+    "DOM",
+    "Visual",
+    "HTTP"
+  ],
+  "static_training_shards": [
+    3,
+    14,
+    41
+  ],
+  "static_validation_shard": 46,
+  "split": "one new registered domain, HTML digest and canonical template across all assigned rows; label conflicts removed. Static validation additionally requires a later publisher date than fresh static training; prior v3 dated and undated examples reported separately.",
+  "selection": "Use train-only grouped OOF to select static representation and cutoff. Train cross-fitted native auxiliary heads. Optimize equal class/complexity cells. Report frozen v3.1, single modalities, size-only and feature ablations.",
+  "capture_validation": "Untouched by candidate selection. Up to 12 examples per label per fixed tag-count stratum. Same 1-500 request eligibility and same low-content / common error-page checks for both labels. Public archived artifacts and source labels only.",
+  "intervals": "95% Wilson intervals for subgroup error rates; paired domain bootstrap for model performance differences. Enriched sample prevalence is not deployment prevalence.",
+  "locked_test_evaluations": 0,
+  "static_train_cutoff_exclusive": "2025-01-01",
+  "static_evaluation_starts": "2025-07-01",
+  "static_caps_per_cell": {
+    "training": 260,
+    "validation": 90
+  },
+  "training_objective": "Prefer feasible candidates with simple-benign specificity and complex-phishing sensitivity >=0.55; maximize 0.40 simple specificity + 0.32 complex sensitivity + 0.28 macro six-cell accuracy; ties by Brier and proximity to 0.5."
+}

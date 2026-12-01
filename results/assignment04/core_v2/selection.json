@@ -1,0 +1,36 @@
+{
+  "single_models": {
+    "url": "random_forest__url",
+    "dom": "v1__random_forest__dom",
+    "visual": "extra_trees__visual",
+    "http": "logistic_regression__http"
+  },
+  "combo_models": {
+    "url_dom": "v1__random_forest__url_dom",
+    "url_dom_visual": "v1__hist_gradient_boosting__url_dom_visual",
+    "all_four": "hist_gradient_boosting__all_four"
+  },
+  "weights": {
+    "url": 0.46384553066330625,
+    "dom": 0.685555310391964,
+    "visual": 0.350063353655629,
+    "http": 0.6009793936555138
+  },
+  "thresholds": {
+    "url": 0.5,
+    "dom": 0.6499999999999999,
+    "visual": 0.5499999999999999,
+    "http": 0.6,
+    "url_dom": 0.475,
+    "url_dom_visual": 0.32499999999999996,
+    "all_four": 0.27499999999999997,
+    "weighted_fusion": 0.5249999999999999,
+    "stacked_fusion": 0.5,
+    "equal_fusion": 0.5
+  },
+  "selected": "dom",
+  "selection_data": "validation; no independent test",
+  "meta_training": "only base out-of-fold predictions; synthetic modality masks retain original labels; fixed 0.5 stack threshold",
+  "precision_target_on_training_oof": 0.8,
+  "target_is_not_guaranteed": true
+}

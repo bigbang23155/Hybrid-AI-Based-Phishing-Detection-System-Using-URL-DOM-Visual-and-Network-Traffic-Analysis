@@ -1,0 +1,78 @@
+{
+  "base_model_training_commit": "4ee6fb2268c612302b70d7f5baca94eafa10a31f",
+  "availability_code_commit": "ba10f33740148dbeb2f51c287010d8d065893450",
+  "acquisition_commit": "9eb1273f5b30f4e22788e58af651dcd1e1ee4f22",
+  "acquisition_run": 46230439302,
+  "acquisition_artifact_sha256": "d1fc477a60a5739798a47ca8b453852b142a4ae3672d50735db0f820d7a09be3",
+  "training_environment": "local Python 3.12",
+  "acquisition_environment": "GitHub Actions ubuntu-24.04",
+  "base_models": 84,
+  "stacking_models": 1,
+  "training_oof_fits": 336,
+  "train_rows": 152,
+  "validation_rows": 25,
+  "common_complete_validation_rows": 24,
+  "locked_test_rows": 25,
+  "test_evaluations": 0,
+  "source_rows": 174,
+  "complete_source_rows": 165,
+  "phishing_source_domains": 63,
+  "manual_fit_rows": 28,
+  "new_acquisition_rows": 159,
+  "new_acquisition_complete_rows": 151,
+  "new_phishing_domains": 61,
+  "source_label_warning": "provider assertions and official-page assumptions, not independent human review",
+  "source_bias_gap": "validation has no simple benign pages, no high-complexity phishing pages, no benign password-input pages",
+  "availability_revision_motivated_by_development_error": true,
+  "missingness_raw_predictions": 800,
+  "verification": {
+    "models_hash_verified": true,
+    "frozen_a03_files_verified": 75,
+    "new_test_sha256": "94ecb5c3414ae2e7ddd0d67590c576b2e8290804089363fb34b83dd5bfcb3f54",
+    "new_test_hash_unchanged": true,
+    "partition_group_overlap": 0,
+    "partition_groups": {
+      "train": 115,
+      "validation": 18,
+      "test": 24
+    },
+    "manual_predictions": 54,
+    "held_manual_rows_not_fitted": 26,
+    "development_predictions": 177,
+    "all_available_modalities_used_by_stack": true,
+    "local_stack_endpoint_verified": true,
+    "test_evaluations": 0
+  },
+  "final_serialized_endpoint_verified": true,
+  "protocol_sha256": "7ef6b010c20da79a2f20e0a75c01879a58bdafdba3a6c6f8a0e070c4056b377b",
+  "model_fit_counts_by_combination": {
+    "url": [
+      152
+    ],
+    "dom": [
+      147
+    ],
+    "visual": [
+      118
+    ],
+    "http": [
+      124
+    ],
+    "url_dom": [
+      147
+    ],
+    "url_dom_visual": [
+      116
+    ],
+    "all_four": [
+      116
+    ]
+  },
+  "ci": {
+    "core_run": 46232876404,
+    "foundation_run": 46232876397,
+    "code_commit": "ba10f33740148dbeb2f51c287010d8d065893450",
+    "conclusions": "success",
+    "browser_check_scope": "shared viewer template, synthetic fixture"
+  }
+}

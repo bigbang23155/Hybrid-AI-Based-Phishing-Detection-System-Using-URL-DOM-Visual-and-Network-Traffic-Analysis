@@ -1,0 +1,11 @@
+{
+  "criteria": {
+    "primary_simple_FP_falls": false,
+    "primary_complex_FN_does_not_rise": false,
+    "ordinary_BA_within_5pp": true,
+    "remainder_BA_within_5pp": false
+  },
+  "passed": false,
+  "default_changed": false,
+  "reserved_test_evaluations": 0
+}

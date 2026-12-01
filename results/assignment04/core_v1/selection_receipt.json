@@ -1,0 +1,14 @@
+{
+  "comparison_sha256": "a172d1ba1de602cbf1338756883aa869cbbb8e16ad6e5b43aa86d0bd6e80d44f",
+  "selected_family": "hist_gradient_boosting",
+  "selected_model": "hist_gradient_boosting__all_four",
+  "common_oof_rows": 14,
+  "development_oof_f1_used_for_selection": 1.0,
+  "unbiased_performance_estimate": false,
+  "new_fit_performed": false,
+  "test_evaluations": 0,
+  "input_bundle_sha256": "e0790a108eb27eaa069256094214d9ad1872573f54233ae42dc8f4f36b01b818",
+  "selection_code_sha256": "64f410a4dac810b1be6b39543803c5735e3b59178cdd2eaafc4d77b40fc51ff4",
+  "reason": "Core all-four prototype selection; independent confirmation still required.",
+  "serialization_verified": true
+}

@@ -1,0 +1,6 @@
+{
+  "design": "Freeze a 15% visual signed-margin sensitivity analysis before checking either hard-page result. Compare the previously frozen source fusion, native visual, new visual and URL/visual candidates on the same eligible groups within each challenge. Exclude all imported image-source groups and exact image hashes used for visual model development. Report newly corrected/corrupted classifications; do not pool class-conditional challenge F1 as a population estimate.",
+  "upstream_native_run": 46244146592,
+  "upstream_challenge_run": 46245819021,
+  "test_evaluations": 0
+}

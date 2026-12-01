@@ -1,0 +1,48 @@
+[
+  {
+    "id": "831d21c1cb7bed09ebb4cb",
+    "route": "unranked_login",
+    "screenshot_route": "image_only",
+    "history_state": "record",
+    "agreement": true
+  },
+  {
+    "id": "c43088daa14a04fd606203",
+    "route": "unranked_login",
+    "screenshot_route": "image_only",
+    "history_state": "no_root_hit",
+    "agreement": true
+  },
+  {
+    "id": "01879426b76cd6efc2fbae",
+    "route": "unranked_login",
+    "screenshot_route": "image_only",
+    "history_state": "incomplete",
+    "agreement": true
+  },
+  {
+    "id": "550ddab2ceff750ae3633b",
+    "route": "unranked_login",
+    "screenshot_route": "image_only",
+    "history_state": "parent_only",
+    "agreement": true
+  },
+  {
+    "id": "e65c8b82747e4cb039d972",
+    "route": "four_with_login_branch",
+    "agreement": true,
+    "requires_evidence": true
+  },
+  {
+    "id": "1b0ea77eca68161b871a5b",
+    "route": "four_with_login_branch",
+    "agreement": true,
+    "requires_evidence": true
+  },
+  {
+    "id": "e805868bcf852528a11b01",
+    "route": "four_with_login_branch",
+    "agreement": true,
+    "requires_evidence": true
+  }
+]

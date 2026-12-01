@@ -1,0 +1,59 @@
+{
+  "training_pairs": 41,
+  "validation_pairs": 20,
+  "registry": [
+    "title_present",
+    "title_matches_domain",
+    "heading_matches_domain",
+    "log_forms",
+    "log_identity_fields",
+    "log_secret_fields",
+    "form_with_secret",
+    "identity_and_secret",
+    "credential_text",
+    "authentication_text",
+    "financial_text",
+    "credential_prompt_with_field",
+    "financial_prompt_with_field",
+    "external_form_fraction",
+    "sensitive_form_external",
+    "post_form_fraction",
+    "canonical_or_og_present",
+    "identity_url_external_fraction",
+    "icon_external_fraction",
+    "external_icon_with_secret",
+    "same_domain_link_fraction",
+    "dominant_link_domain_fraction",
+    "image_external_fraction",
+    "script_external_fraction",
+    "iframe_with_secret",
+    "refresh_declared",
+    "external_base"
+  ],
+  "search": [
+    {
+      "family": "lr",
+      "threshold": 0.09056940361173849,
+      "benign_cleared": 1,
+      "phish_cleared": 0,
+      "pair_ordered": 32
+    },
+    {
+      "family": "et",
+      "threshold": 0.11998331529581525,
+      "benign_cleared": 8,
+      "phish_cleared": 0,
+      "pair_ordered": 33
+    }
+  ],
+  "selected": {
+    "family": "et",
+    "threshold": 0.11998331529581525,
+    "benign_cleared": 8,
+    "phish_cleared": 0,
+    "pair_ordered": 33
+  },
+  "validation_benign_cleared": 5,
+  "validation_phish_cleared": 0,
+  "validation_pair_ordered": 18
+}

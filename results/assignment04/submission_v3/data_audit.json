@@ -1,0 +1,31 @@
+{
+  "supplement_unique": 360,
+  "phishing_domains": 180,
+  "training": 240,
+  "validation": 120,
+  "overlap_checks": {
+    "domain_sha256": {
+      "unique": 360,
+      "overlap_with_available_history": 0
+    },
+    "html_sha256": {
+      "unique": 360,
+      "overlap_with_available_history": 0
+    },
+    "template_sha256": {
+      "unique": 360,
+      "overlap_with_available_history": 0
+    }
+  },
+  "fit_rows": {
+    "dom": 387,
+    "url": 392,
+    "visual": 118,
+    "http_old": 124,
+    "http_extended": 124,
+    "http_traffic": 124,
+    "http_headers": 124
+  },
+  "phresh_labels": "dataset publisher",
+  "manual_rows_used_from_original": 28
+}

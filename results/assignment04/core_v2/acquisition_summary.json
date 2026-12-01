@@ -1,0 +1,36 @@
+{
+  "policy": {
+    "version": "public-domain-diverse-v2",
+    "target_per_class": 80,
+    "max_per_domain": 2,
+    "max_results_examined": 350,
+    "request_budget": 850,
+    "search_pages_per_positive_query": 5,
+    "seed": 4940429,
+    "new_scan_submissions": 0,
+    "historical_private_queries": 0,
+    "source_labels_not_human": true,
+    "negative_page_policy": "allowlisted exact root/www hostname, any path, same final host",
+    "ordering": "seeded round-robin registered domains; class interleaved",
+    "window": "2026-10-30 through 2026-11-29; account scope may be shorter"
+  },
+  "counts": {
+    "0": 80,
+    "1": 79
+  },
+  "complete": 151,
+  "unique_domains_by_class": {
+    "0": 80,
+    "1": 61
+  },
+  "attempts": 350,
+  "requests": 689,
+  "candidate_hits": 2100,
+  "attempt_states": {
+    "complete": 151,
+    "partial": 8,
+    "source_label_or_page_quality_not_supported": 191
+  },
+  "stop": null,
+  "test_evaluations": 0
+}

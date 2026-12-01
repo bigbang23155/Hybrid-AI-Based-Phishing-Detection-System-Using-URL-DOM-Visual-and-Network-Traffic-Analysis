@@ -1,0 +1,3 @@
+﻿panel,policy,normal,phishing,fp,fn,benign_saved,phish_lost
+ranked_phishing,frozen,0,32,0,9,0,0
+ranked_phishing,origin_detail,0,32,0,9,0,0

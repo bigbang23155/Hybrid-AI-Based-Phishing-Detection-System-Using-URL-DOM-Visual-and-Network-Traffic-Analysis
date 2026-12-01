@@ -1,0 +1,5 @@
+﻿panel,n,referred,referred_normal,referred_phish,automatic,auto_FP,auto_FN,binary_FP,binary_FN
+new,112,30,7,23,82,1,0,1,2
+old63,63,22,3,19,41,0,0,0,0
+public_holdout,102,0,0,0,102,2,1,2,1
+http_replay,44,3,0,3,41,16,4,16,4

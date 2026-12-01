@@ -1,0 +1,24 @@
+[
+  {
+    "partition": "train",
+    "label": 0,
+    "n": 28,
+    "modalities": {
+      "url": 28,
+      "dom": 28,
+      "visual": 9,
+      "http": 10
+    }
+  },
+  {
+    "partition": "train",
+    "label": 1,
+    "n": 15,
+    "modalities": {
+      "url": 15,
+      "dom": 15,
+      "visual": 5,
+      "http": 5
+    }
+  }
+]

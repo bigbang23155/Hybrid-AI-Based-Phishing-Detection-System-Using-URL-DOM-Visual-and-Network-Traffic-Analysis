@@ -1,0 +1,5 @@
+source,label,n,url,dom,visual,http,complete
+archive,benign,90,90,85,84,90,82
+assisted training,benign,18,18,18,0,0,0
+archive,phishing,84,84,83,84,84,83
+assisted training,phishing,10,10,10,0,0,0

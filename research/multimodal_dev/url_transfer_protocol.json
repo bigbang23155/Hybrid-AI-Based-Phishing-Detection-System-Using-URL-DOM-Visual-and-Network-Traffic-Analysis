@@ -1,0 +1,7 @@
+{
+  "reason": "High false-alarm rates on the preceding URL-only UCI transfer exercise.",
+  "training": "2,500 URLs per class from pure UCI domains and all public PhreshPhish training domains; equal source/class training weights.",
+  "validation": "Disjoint 5,000 UCI domains plus the separate publisher validation slice. Both publishers are known to the adapted model. This is a secondary development study, not a source-blind test.",
+  "selection": "Five group-separated training folds; compare three learners with and without explicit protocol features. Require maximum training-OOF FPR across sources <=0.20 where feasible, then maximize worse-source balanced accuracy.",
+  "reserved_test_evaluations": 0
+}

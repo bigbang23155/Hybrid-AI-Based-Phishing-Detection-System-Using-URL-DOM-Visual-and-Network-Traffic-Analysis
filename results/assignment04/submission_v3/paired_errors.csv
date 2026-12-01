@@ -1,0 +1,11 @@
+cohort,reference,fusion,n,corrected,introduced,both_wrong,net_errors_removed,mcnemar_exact_p
+new_stratified_validation,corrected_dom,corrected_fusion,120,12,12,8,0,1.0
+new_stratified_validation,previous_dom,corrected_fusion,120,39,5,15,34,1.4051624930289108e-07
+new_stratified_validation,refit_dom,corrected_fusion,120,12,7,13,5,0.359283447265625
+new_stratified_validation,routed_dom,corrected_fusion,120,12,12,8,0,1.0
+new_stratified_validation,routed_fusion,corrected_fusion,120,0,0,20,0,1.0
+original_validation,corrected_dom,corrected_fusion,25,1,0,1,1,1.0
+original_validation,previous_dom,corrected_fusion,25,0,0,1,0,1.0
+original_validation,refit_dom,corrected_fusion,25,2,1,0,1,1.0
+original_validation,routed_dom,corrected_fusion,25,0,0,1,0,1.0
+original_validation,routed_fusion,corrected_fusion,25,0,0,1,0,1.0

@@ -1,0 +1,852 @@
+[
+  {
+    "case": "V01",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.036790467577347725,
+      "dom": 0.0,
+      "visual": 0.43161412989278963,
+      "http": 0.5889239015548422
+    },
+    "dom_led": {
+      "score": 0.0,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.17050865838760712,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V02",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.10944715820849725,
+      "dom": 0.07283171598875647,
+      "visual": 0.20694108047637955,
+      "http": 0.005843623056716177
+    },
+    "dom_led": {
+      "score": 0.07283171598875647,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.06173391745210209,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V03",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.021189377693781992,
+      "dom": 0.016462134091976954,
+      "visual": 0.7446699724536733,
+      "http": 0.9666444831540507
+    },
+    "dom_led": {
+      "score": 0.016462134091976954,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.3940847837082041,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V04",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.014276185485133729,
+      "dom": 0.06960515619537457,
+      "visual": 0.04852558595040826,
+      "http": 0.0003485821963924372
+    },
+    "dom_led": {
+      "score": 0.06960515619537457,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.04303228023620239,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V05",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.31705378383736277,
+      "dom": 0.4318720901566232,
+      "visual": 0.4815858666757283,
+      "http": 0.8285056431434397
+    },
+    "dom_led": {
+      "score": 0.4318720901566232,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.5741988967280128,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V06",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.20968365045984022,
+      "dom": 0.5820984936035721,
+      "visual": 0.24141995684161596,
+      "http": 0.003478303862218514
+    },
+    "dom_led": {
+      "score": 0.5820984936035721,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.20686027494705678,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V07",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.4188151998003902,
+      "dom": 0.3725978082408905,
+      "visual": 0.4299081658312324,
+      "http": 0.0003633544181818187
+    },
+    "dom_led": {
+      "score": 0.3725978082408905,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.2337285969835047,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V08",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.03429581791266855,
+      "dom": 0.012940915812965503,
+      "visual": 0.08532529551646623,
+      "http": 0.23842625333447726
+    },
+    "dom_led": {
+      "score": 0.012940915812965503,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.06489537289218057,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V09",
+    "truth": 0,
+    "label_source": "official_page_assumed_benign",
+    "features": {
+      "url": 0.025022134502434294,
+      "dom": 0.012180294832532695,
+      "visual": 0.06677399412209542,
+      "http": 0.00098571096575585
+    },
+    "dom_led": {
+      "score": 0.012180294832532695,
+      "threshold": 0.6499999999999999,
+      "prediction": 0,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.03947731217737821,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V10",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.43809789351181655,
+      "dom": 0.6951717529941679,
+      "visual": 0.34965457849689663,
+      "http": 0.8917996479853522
+    },
+    "dom_led": {
+      "score": 0.6951717529941679,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.7362183211986408,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V11",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.6389137567297726,
+      "dom": 0.973310989534656,
+      "visual": 0.9671885398316722,
+      "http": 0.9867030060281752
+    },
+    "dom_led": {
+      "score": 0.973310989534656,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.938907609720835,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V12",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.6497760076131585,
+      "dom": 0.973310989534656,
+      "visual": 0.9671885398316722,
+      "http": 0.9867027982637461
+    },
+    "dom_led": {
+      "score": 0.973310989534656,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9396944051591303,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V13",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.7031066711284863,
+      "dom": 0.973310989534656,
+      "visual": 0.9671885398316722,
+      "http": 0.9867027930646907
+    },
+    "dom_led": {
+      "score": 0.973310989534656,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9434216331022881,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V14",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.7651627372348657,
+      "dom": 0.9701272145208683,
+      "visual": 0.6486630850425805,
+      "http": 0.865043542376475
+    },
+    "dom_led": {
+      "score": 0.9701272145208683,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9102858532003969,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V15",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.880337659183821,
+      "dom": 0.9214329515587589,
+      "visual": 0.5865401584050172,
+      "http": 0.8849121387748187
+    },
+    "dom_led": {
+      "score": 0.9214329515587589,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9157782205287301,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V16",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.6870818471227369,
+      "dom": 0.973310989534656,
+      "visual": 0.9671885398316722,
+      "http": 0.9867027803351005
+    },
+    "dom_led": {
+      "score": 0.973310989534656,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9423250305434095,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V17",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.5802755323735266,
+      "dom": 0.973310989534656,
+      "visual": 0.9671885398316722,
+      "http": 0.9867029673342872
+    },
+    "dom_led": {
+      "score": 0.973310989534656,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9344919293693724,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V18",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.7574746607541823,
+      "dom": 0.973310989534656,
+      "visual": 0.9671885398316722,
+      "http": 0.9801640057067209
+    },
+    "dom_led": {
+      "score": 0.973310989534656,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9462764418827446,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V19",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.7585145127417818,
+      "visual": 0.45482663265867757,
+      "http": 0.002949812405941575
+    },
+    "dom_led": {
+      "score": 0.3624487441822637,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "visual",
+        "http"
+      ],
+      "fallback": true,
+      "used_policy": "weighted_fusion"
+    },
+    "stacked": {
+      "score": 0.3624487441822637,
+      "threshold": 0.5,
+      "prediction": 0,
+      "used_modalities": [
+        "url",
+        "visual",
+        "http"
+      ],
+      "fallback": true,
+      "used_policy": "weighted_fusion"
+    }
+  },
+  {
+    "case": "V20",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.5817669974205582,
+      "dom": 0.8992486875960277,
+      "visual": 0.7151721977983455,
+      "http": 0.8447766405487346
+    },
+    "dom_led": {
+      "score": 0.8992486875960277,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.8721382119345856,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V21",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.47501874257856697,
+      "dom": 0.8964194895758066,
+      "visual": 0.8205084466417734,
+      "http": 0.9992905163077528
+    },
+    "dom_led": {
+      "score": 0.8964194895758066,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.9026039616781523,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V22",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.8590819636706393,
+      "dom": 0.7607166998283122,
+      "visual": 0.6577326976701081,
+      "http": 0.9139413579159364
+    },
+    "dom_led": {
+      "score": 0.7607166998283122,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.894393276038869,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V23",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.4801724962479013,
+      "dom": 0.9426506754261443,
+      "visual": 0.7084755781158496,
+      "http": 0.9872495934418136
+    },
+    "dom_led": {
+      "score": 0.9426506754261443,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.8981287612499256,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V24",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.6428584225646148,
+      "dom": 0.8992486875960277,
+      "visual": 0.6804134533891658,
+      "http": 0.7483349452703377
+    },
+    "dom_led": {
+      "score": 0.8992486875960277,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.8534814618480545,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  },
+  {
+    "case": "V25",
+    "truth": 1,
+    "label_source": "urlscan_phishing_verdict",
+    "features": {
+      "url": 0.6639608913088599,
+      "dom": 0.973310989534656,
+      "visual": 0.5721584458594244,
+      "http": 0.9922904483797532
+    },
+    "dom_led": {
+      "score": 0.973310989534656,
+      "threshold": 0.6499999999999999,
+      "prediction": 1,
+      "used_modalities": [
+        "dom"
+      ],
+      "fallback": false,
+      "used_policy": "dom"
+    },
+    "stacked": {
+      "score": 0.913942345802749,
+      "threshold": 0.5,
+      "prediction": 1,
+      "used_modalities": [
+        "url",
+        "dom",
+        "visual",
+        "http"
+      ],
+      "fallback": false,
+      "used_policy": "stacked_fusion"
+    }
+  }
+]

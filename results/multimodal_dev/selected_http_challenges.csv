@@ -1,0 +1,4 @@
+cohort,model,n,tn,fp,fn,tp,accuracy,precision,recall,fpr,f1
+temporal,selected_http,17,11,2,2,2,0.7647058823529411,0.5,0.5,0.15384615384615385,0.5
+homepage,selected_http,30,19,11,0,0,0.6333333333333333,,,,
+complex_phishing,selected_http,7,0,0,1,6,0.8571428571428571,,,,

@@ -1,0 +1,13 @@
+﻿role,arm,pairs,ordered,both_right
+login,frozen,2,2,2
+login,transfer,2,2,1
+login,guarded,2,2,2
+redirect,frozen,0,0,0
+redirect,transfer,0,0,0
+redirect,guarded,0,0,0
+sparse_home,frozen,2,0,0
+sparse_home,transfer,2,0,0
+sparse_home,guarded,2,0,0
+all,frozen,4,2,2
+all,transfer,4,2,1
+all,guarded,4,2,2

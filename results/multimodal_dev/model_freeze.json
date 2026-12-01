@@ -1,0 +1,14 @@
+{
+  "static_model": "all_boost",
+  "native_fusion": "local_joint_blend",
+  "http_model": "http42",
+  "static_threshold": 0.42500000000000016,
+  "native_threshold": 0.5500000000000003,
+  "http_threshold": 0.4750000000000002,
+  "static_n": 1403,
+  "native_n": 136,
+  "static_input_sha": "e10e436646ebfa5f4671f334beaad440436b0c66f73f662eec90f28b6d323bea",
+  "native_input_sha": "899c55cb926caf36d4a58fae0b430c4d6af28578a7e4095babbc1d77b4f6b166",
+  "bundle_sha256": "c112fde38a4ff1f951b2e2aca0c0d5cbeb43a8f4d9ffe1a575c6bb66917c3b03",
+  "independent_test_evaluations": 0
+}

@@ -1,0 +1,95 @@
+{
+  "fit_source": "training_oof_scores.csv",
+  "fit_source_sha256": "c3eb768b9804007c3a021a00303cf722152a6271a3d711a5f0cecb4f56ffdba5",
+  "routes": {
+    "http": {
+      "model": "http",
+      "threshold": 0.6,
+      "n": 124,
+      "groups": 89
+    },
+    "visual": {
+      "model": "weighted_fusion",
+      "threshold": 0.5499999999999999,
+      "n": 118,
+      "groups": 84
+    },
+    "visual+http": {
+      "model": "weighted_fusion",
+      "threshold": 0.42499999999999993,
+      "n": 118,
+      "groups": 84
+    },
+    "dom": {
+      "model": "dom",
+      "threshold": 0.6499999999999999,
+      "n": 147,
+      "groups": 110
+    },
+    "dom+http": {
+      "model": "weighted_fusion",
+      "threshold": 0.39999999999999997,
+      "n": 119,
+      "groups": 84
+    },
+    "dom+visual": {
+      "model": "dom",
+      "threshold": 0.5499999999999999,
+      "n": 116,
+      "groups": 82
+    },
+    "dom+visual+http": {
+      "model": "weighted_fusion",
+      "threshold": 0.475,
+      "n": 116,
+      "groups": 82
+    },
+    "url": {
+      "model": "url",
+      "threshold": 0.5,
+      "n": 152,
+      "groups": 115
+    },
+    "url+http": {
+      "model": "weighted_fusion",
+      "threshold": 0.5499999999999999,
+      "n": 124,
+      "groups": 89
+    },
+    "url+visual": {
+      "model": "weighted_fusion",
+      "threshold": 0.39999999999999997,
+      "n": 118,
+      "groups": 84
+    },
+    "url+visual+http": {
+      "model": "weighted_fusion",
+      "threshold": 0.5,
+      "n": 118,
+      "groups": 84
+    },
+    "url+dom": {
+      "model": "url_dom",
+      "threshold": 0.475,
+      "n": 147,
+      "groups": 110
+    },
+    "url+dom+http": {
+      "model": "weighted_fusion",
+      "threshold": 0.475,
+      "n": 119,
+      "groups": 84
+    },
+    "url+dom+visual": {
+      "model": "url_dom",
+      "threshold": 0.475,
+      "n": 116,
+      "groups": 82
+    }
+  },
+  "validation_labels_used_for_route_fit": false,
+  "motivation": "development-validation missing-modality error; not independent confirmation",
+  "test_evaluations": 0,
+  "old_bundle_sha256": "d45e28a38d1474b2bc985f2701fd6df6f8a3f4143f8133d3841daf49879a79cb",
+  "new_bundle_sha256": "3616076b2518181b615a9a8e4fe5721c3bc8cd4683b1c3e28de519c7f838054b"
+}

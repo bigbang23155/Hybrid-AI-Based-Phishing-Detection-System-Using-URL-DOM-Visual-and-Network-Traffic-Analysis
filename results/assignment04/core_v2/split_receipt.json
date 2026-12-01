@@ -1,0 +1,21 @@
+{
+  "seed": 4940429,
+  "counts": {
+    "train": {
+      "0": 88,
+      "1": 64
+    },
+    "validation": {
+      "0": 9,
+      "1": 16
+    },
+    "test": {
+      "0": 11,
+      "1": 14
+    }
+  },
+  "groups": 157,
+  "test_evaluations": 0,
+  "independence": "domain/exact-content grouped; campaign independence unestablished",
+  "test_sha256": "94ecb5c3414ae2e7ddd0d67590c576b2e8290804089363fb34b83dd5bfcb3f54"
+}

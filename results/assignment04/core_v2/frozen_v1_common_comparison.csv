@@ -1,0 +1,2 @@
+model,cohort,threshold,bundle_sha256,n,tn,fp,fn,tp,precision,recall,f1,fpr,balanced_accuracy,roc_auc,average_precision,brier,accuracy
+frozen_v1_deployed_bundle,v2_common_complete_validation,0.5,145216c022a55349537b1e5b7dc13351d479c30956b87329e0865abbbbff8d0e,24,7,2,0,15,0.8823529411764706,1.0,0.9375,0.2222222222222222,0.8888888888888888,0.8888888888888888,0.8823529411764706,0.07830638306245395,0.9166666666666666

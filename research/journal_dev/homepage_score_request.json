@@ -1,0 +1,9 @@
+{
+  "public_static_run": 46244261877,
+  "public_temporal_run": 46244146592,
+  "scope": "Score both frozen public cloud fits on separately screened, publisher-labelled non-institutional HTTPS homepages. Negative-only FPR with Wilson intervals, including simple, middle and complex. Do not pool with the initial 26-case pilot.",
+  "candidates": 7200,
+  "max_archive_gets": 400,
+  "test_evaluations": 0,
+  "complex_challenge": "Additional archive-verdict positive cases, existing complex cutoff, up to 12 cases, separate 360-GET cap. Exclude all training/validation and new homepage domains. Report conditional miss rate by model with Wilson intervals; possible overlap with unscored acquisition pilot."
+}

@@ -1,0 +1,9 @@
+{
+  "family": "hist_gradient_boosting",
+  "seed": 4940429,
+  "patterns": 16,
+  "predictions": 224,
+  "fits": 28,
+  "test_evaluations": 0,
+  "scope": "Post-selection exploratory development OOF stress; not independent performance."
+}

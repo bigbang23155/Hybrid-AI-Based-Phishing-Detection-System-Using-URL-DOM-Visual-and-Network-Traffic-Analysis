@@ -1,0 +1,35 @@
+{
+  "inputs": {
+    "static": [
+      46244261877,
+      "static-training-features-predictions-and-weights"
+    ],
+    "temporal": [
+      46244146592,
+      "public-temporal-features-predictions-and-weights"
+    ],
+    "lexical": [
+      46245299495,
+      "multisource-url-weights-features-and-predictions"
+    ],
+    "visual": [
+      46246060327,
+      "screenshot-domain-pairs-weights-and-predictions"
+    ],
+    "blend": [
+      46245819021,
+      "cross-source-fusion-policy-and-paired-results"
+    ],
+    "homepage": [
+      46245819021,
+      "external-homepage-features-and-predictions"
+    ],
+    "complex": [
+      46245819021,
+      "complex-phishing-features-and-predictions"
+    ]
+  },
+  "visual_complement_protocol_commit": "d8508ad3a9cb5e40fa9635bbcd838614ad5ca9d7",
+  "http_policy_protocol_commit": "3c91cb8de0d1856f0cbfaa2bdc82b39289512299",
+  "scope": "Development only. Recheck raw feature inputs against per-domain outputs and bundle the research weights. The original independent test remains excluded."
+}

@@ -1,0 +1,29 @@
+{
+  "policy": {
+    "version": "public-source-pilot-v1",
+    "max_per_class": 24,
+    "max_results_examined": 100,
+    "seed": 4940429,
+    "request_budget": 350,
+    "interval_seconds": 3,
+    "label_warning": "source labels; not human-adjudicated; not deployment evidence",
+    "positive": "public phishing-tag candidate AND urlscan phishing verdict AND HTTP 2xx",
+    "negative": "official allowlisted root URL AND same final hostname AND HTTP 2xx AND no malicious verdict",
+    "new_scan_submissions": 0,
+    "historical_candidates_queried": 0
+  },
+  "counts": {
+    "0": 10,
+    "1": 1
+  },
+  "attempts": 100,
+  "requests": 147,
+  "attempt_states": {
+    "complete": 10,
+    "source_label_or_page_quality_not_supported": 89,
+    "partial": 1
+  },
+  "stop": null,
+  "complete": 10,
+  "test_evaluated": false
+}

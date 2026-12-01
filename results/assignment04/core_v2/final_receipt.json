@@ -1,0 +1,49 @@
+{
+  "schema": "core-multimodal-v2",
+  "train_rows": 152,
+  "validation_rows": 25,
+  "common_complete_validation_rows": 24,
+  "training_groups": 115,
+  "base_models_v2": 42,
+  "candidate_models_total": 84,
+  "matched_baseline_models": 42,
+  "inner_oof_fits": 336,
+  "meta_models": 1,
+  "selected": "dom",
+  "test_evaluations": 0,
+  "serialized_prediction_match": true,
+  "input_sha256": "c4ac53512d77fe39e0f35bab204d1664038d9b7afc6f94c64aaa8d93b55d1d60",
+  "feature_counts": {
+    "url": 30,
+    "dom": 41,
+    "visual": 144,
+    "http": 42
+  },
+  "code_sha256": {
+    "__init__.py": "71541b50b8a249e2d9863e46ad53b4c1255c0a1241adeec03eb1c27cfc045b0b",
+    "test_model.py": "a773d13c0a76edd1b63fefa4f1dbb17c8c22cd6a22a5f0b00ede68e3ba9c87d8",
+    "subgroups.py": "23c8d17bfee64b5415636c07d5986c7358a1ee77b305f6908073e13c38d6be79",
+    "inference.py": "460080bf3f82b64c0fc67fce6ff15945a6796c2b521f34760dadbc7626ea6517",
+    "prepare.py": "3c46e09070cff7dd1aea9126b214866ce351696c260c25b33e2b346521220ac0",
+    "features.py": "3e9c8123de8472cdc89b9307c577f0b01ee53c35e3d24715fcfdfde31af1aad7",
+    "acquire.py": "461183ff974e8d5afcb64cc4957dd32271afd4e636e384fc0cff04eb3c7157be",
+    "evaluate_frozen.py": "a2b8fccb92099406e56fdf73a4b76cf0a0bf2f7288e6757cd8cc8b4eccb38625",
+    "model.py": "ae689a8797159abce88f476796e39bb3a30d3f0ffdfe2a9aacc073fa01ae87e0",
+    "test_acquire.py": "d90969453255852f189af4c77b917644e7f799d13517c3471d585e7adcf863dc",
+    "diagnostics.py": "a665b5f65a1f867e3cd4b32e54b55bd2ae7ddc9d35c20f07d54fc683644085cd"
+  },
+  "model_sha256": {
+    "bundle.joblib": "3616076b2518181b615a9a8e4fe5721c3bc8cd4683b1c3e28de519c7f838054b",
+    "baseline_v1_features.joblib": "cdfa67db877fc934c7aaa7c492f1ba96e1c283daa792eb52d02f0c8c9cd91974"
+  },
+  "evaluation": "single development validation used for selection, not an unbiased final estimate",
+  "source_label_limitation": "provider assertions/official-page assumptions, not independent human adjudication",
+  "routing_revision": "v2.1",
+  "routing_fit_source": "original training OOF",
+  "development_motivated_revision": true,
+  "routing_code_sha256": {
+    "model.py": "917f06d9068c17dffca93e2d15dcd97783a2ffbbe07d21506eb5951d3d233ba1",
+    "availability.py": "0e534d9d2ed72b7a421cd866de3a69cc83019185b5babfac9c6897ce9257d067",
+    "inference.py": "1d9dd88a827edfa4671f3dd118661074d3ee7754459df7164a6c9bc18e961668"
+  }
+}

@@ -1,9 +1,10 @@
 # Assignment 04: offline foundation progress
 
-Status: **partial implementation, not a completed A04 submission**. No reviewed new
-cohort, learned Visual/HTTP model, model comparison on that cohort, or independent
-new test partition is claimed. Historical acquisition remains paused. This work
-implements the professor's core scope without expanding content forensics or sandboxing.
+For research after the submission candidate, see the [multisource development results and model downloads](journal_development_public.md).
+
+For the earlier submission candidate, see [the development results](submission_development_v3.md). They cover the trained four-modality pipeline, disjoint validation cohorts, paired error analysis and the reserved 25-record test.
+
+The remaining sections document the earlier offline foundation milestone and its scope at that time.
 
 ## A03 evaluation disclosure
 

@@ -1,0 +1,43 @@
+{
+  "version": "core-v2-domain-diversity-and-fusion",
+  "seed": 4940429,
+  "feature_counts": {
+    "url": 30,
+    "dom": 41,
+    "visual": 144,
+    "http": 42
+  },
+  "split": "fixed four-fold StratifiedGroupKFold; folds 0=test and 1=validation; historical/old-development-linked groups forced train",
+  "grouping": "registered submitted/final domains, exact DOM/image/template, historical components and screenshot 64-bit dHash distance <=4",
+  "inner_training_oof_folds": 4,
+  "families": [
+    "logistic_regression",
+    "random_forest",
+    "extra_trees",
+    "hist_gradient_boosting",
+    "rbf_svm",
+    "knn"
+  ],
+  "combinations": [
+    "url",
+    "dom",
+    "visual",
+    "http",
+    "url_dom",
+    "url_dom_visual",
+    "all_four"
+  ],
+  "single_and_early_model_selection": "lowest class-balanced Brier on training OOF across six families and both original/extended feature representations; deterministic name tie-break",
+  "single_and_weighted_threshold": "training OOF grid 0.15..0.85 step 0.025; prefer precision >=0.8 with recall >=0.5 then F1, precision, nearest 0.5",
+  "weighted_fusion": "normalize available-modality weights=max(0.05,1-balanced_training_oof_brier/0.25)",
+  "stacking": "logistic C=0.5 on base OOF scores, availability and score disagreement; 15 nonempty missingness patterns with total per-row weight <=1; threshold fixed 0.5",
+  "final_selection": "common complete validation F1; precision then Brier then model name tie-break",
+  "baseline": "same train/validation groups and six families using original v1 feature prefix at threshold 0.5",
+  "bootstrap": "500 paired domain/content group resamples; conditional development intervals",
+  "test_evaluations": 0,
+  "new_source_labels": "provider phishing assertion and allowlisted-page benign assumption; not independent human review",
+  "extra_security_features": "out of scope",
+  "equal_fusion_comparator": "same OOF-selected single heads, equal available weights, threshold 0.5",
+  "inner_oof_candidates": 84,
+  "inner_oof_fits": 336
+}

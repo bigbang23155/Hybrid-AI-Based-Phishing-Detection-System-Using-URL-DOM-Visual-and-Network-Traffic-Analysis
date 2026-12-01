@@ -1,0 +1,188 @@
+name: Frozen public models on external homepage controls
+on:
+  pull_request:
+    paths:
+      - 'research/journal_dev/homepage_score_request.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/full-model-completion-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 52
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: gate
+        run: |
+          if git diff --quiet HEAD^ HEAD -- research/journal_dev/homepage_score_request.json; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "static=$(jq -r .public_static_run research/journal_dev/homepage_score_request.json)" >> "$GITHUB_OUTPUT"
+            echo "temporal=$(jq -r .public_temporal_run research/journal_dev/homepage_score_request.json)" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.gate.outputs.static }}
+          name: static-training-features-predictions-and-weights
+          path: ${{ runner.temp }}/frozen-static
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.gate.outputs.temporal }}
+          name: public-temporal-features-predictions-and-weights
+          path: ${{ runner.temp }}/frozen-temporal
+      - if: steps.gate.outputs.run == 'true'
+        run: |
+          python -m pip install -r research/journal_dev/requirements.txt
+          curl -fsSL --retry 2 https://archive.ics.uci.edu/static/public/967/data.csv -o "$RUNNER_TEMP/uci.csv"
+      - name: Fit the registered source blend on training-fold scores and compare temporal predictions
+        if: steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          python -m research.journal_dev.blend --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --output "$RUNNER_TEMP/blend"
+          python -m research.journal_dev.publication_metrics --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --blend "$RUNNER_TEMP/blend"
+          python -m research.journal_dev.public_predict --records "$RUNNER_TEMP/frozen-temporal/validation.jsonl" --static "$RUNNER_TEMP/frozen-static" --native "$RUNNER_TEMP/frozen-temporal" --blend "$RUNNER_TEMP/blend" --output "$RUNNER_TEMP/blend/replayed.jsonl"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          import pandas as pd
+          root=Path(os.environ['RUNNER_TEMP'])
+          predicted=pd.read_csv(root/'blend'/'predictions.csv')
+          held=pd.read_json(root/'frozen-temporal'/'validation.jsonl',lines=True)
+          actual={r['id']:r for r in [json.loads(s) for s in (root/'blend'/'replayed.jsonl').read_text().splitlines()]}
+          ids=held.set_index('group').id
+          for r in predicted[predicted.model=='cross_source_fusion'].itertuples():
+              a=actual[ids[r.group]]['models']['cross_source_fusion']
+              assert a['prediction']==r.prediction and abs(a['score']-r.score)<1e-10
+          print('CLI_REPLAY',len(predicted[predicted.model=='cross_source_fusion']))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: cross-source-fusion-policy-and-paired-results
+          path: ${{ runner.temp }}/blend
+          retention-days: 90
+      - name: Score frozen models on additional homepage controls
+        if: steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          URLSCAN_API_KEY: ${{ secrets.URLSCAN_API_KEY }}
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          umask 077
+          python -m research.journal_dev.homepage_score --source "$RUNNER_TEMP/uci.csv" --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --policy "$RUNNER_TEMP/blend" --output "$RUNNER_TEMP/controls" --raw "$RUNNER_TEMP/archived"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: external-homepage-features-and-predictions
+          path: ${{ runner.temp }}/controls
+          retention-days: 90
+      - name: Score additional complex phishing pages on the same frozen policies
+        if: success() && steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+          URLSCAN_API_KEY: ${{ secrets.URLSCAN_API_KEY }}
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          umask 077
+          python -m research.journal_dev.homepage_score --source "$RUNNER_TEMP/uci.csv" --static "$RUNNER_TEMP/frozen-static" --temporal "$RUNNER_TEMP/frozen-temporal" --policy "$RUNNER_TEMP/blend" --output "$RUNNER_TEMP/complex" --raw "$RUNNER_TEMP/complex-raw" --kind complex --additional "$RUNNER_TEMP/controls/control_features.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: complex-phishing-features-and-predictions
+          path: ${{ runner.temp }}/complex
+          retention-days: 90
+      - name: Prepare a blinded, complexity-matched offline review packet
+        if: success() && steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m research.journal_dev.blind_challenge --negative "$RUNNER_TEMP/controls" --positive "$RUNNER_TEMP/complex" --negative-raw "$RUNNER_TEMP/archived" --positive-raw "$RUNNER_TEMP/complex-raw" --output "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: blinded-review-and-separate-analyst-key-encrypted
+          path: |
+            ${{ runner.temp }}/review/*.enc
+            ${{ runner.temp }}/review/review_receipt.json
+          retention-days: 90
+      - name: Encrypt the evidence
+        if: success() && steps.gate.outputs.run == 'true'
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python - <<'PY'
+          from research.urlscan_v1.secure_store import seal_directory
+          from pathlib import Path
+          import os
+          root=Path(os.environ['RUNNER_TEMP'])
+          for folder in ('archived','complex-raw'):
+              seal_directory(root/folder,root/(folder+'.enc'),Path('research/urlscan_v1/config/evidence-recipient.pem'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.gate.outputs.run == 'true'
+        with:
+          name: encrypted-homepage-confirmation
+          path: ${{ runner.temp }}/*.enc
+          retention-days: 30
+  retain_pilots:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'research/full-model-completion-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: gate
+        run: |
+          if git diff --quiet HEAD^ HEAD -- research/journal_dev/homepage_score_request.json; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify and retain the three original encrypted pilot archives
+        if: steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          inp=Path('research/journal_dev/pilot_digests.json')
+          root=Path(os.environ['RUNNER_TEMP'])/'original-pilots'
+          root.mkdir()
+          for record in json.loads(inp.read_bytes()):
+              path=root/(record['label']+'.zip')
+              api=f"/repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{record['id']}/zip"
+              with path.open('wb') as out:
+                  subprocess.run(['gh','api',api],stdout=out,check=True)
+              if hashlib.sha256(path.read_bytes()).hexdigest()!=record['sha256']:
+                  raise ValueError('original artifact checksum mismatch')
+          (root/'source_digests.json').write_bytes(inp.read_bytes())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.run == 'true' && success()
+        with:
+          name: three-original-encrypted-pilot-archives
+          path: ${{ runner.temp }}/original-pilots
+          retention-days: 90

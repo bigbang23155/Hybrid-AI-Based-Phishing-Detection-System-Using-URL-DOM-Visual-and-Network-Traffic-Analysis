@@ -1,0 +1,8 @@
+{
+  "source": "shresthsamyak/phishing-website-screenshots",
+  "revision": "757b719a5f348e393103ec0eee9f41f5bd26c0ad",
+  "goal": "Address low visual recall in the already-inspected 17-domain archive development cohort.",
+  "eligibility": "Same registered domain at original and final URL. Status 200. Publisher flags not blank, captcha or error. Captured before the native training window. Exclude previously registered domain and image digests, collapsed by domain, exact hash and near perceptual hash.",
+  "selection": "At most 300 attempted per class, deterministic and stratified; reserve one quarter of retained domains per class. Augment earlier window only; group separated model and cutoff selection. Compare URL plus Visual and Visual-only to the earlier archive head.",
+  "limitations": "Source-provided labels; neither this nor the earlier archive cohort is the reserved 25-row test. Do not redistribute screenshot images."
+}

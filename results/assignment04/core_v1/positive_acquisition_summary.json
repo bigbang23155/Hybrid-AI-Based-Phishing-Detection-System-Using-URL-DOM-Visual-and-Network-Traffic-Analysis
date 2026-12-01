@@ -1,0 +1,29 @@
+{
+  "policy": {
+    "version": "public-source-pilot-v1",
+    "max_per_class": 24,
+    "max_results_examined": 100,
+    "seed": 4940429,
+    "request_budget": 350,
+    "interval_seconds": 3,
+    "label_warning": "source labels; not human-adjudicated; not deployment evidence",
+    "positive": "public phishing-tag candidate AND urlscan phishing verdict AND HTTP 2xx",
+    "negative": "official allowlisted root URL AND same final hostname AND HTTP 2xx AND no malicious verdict",
+    "new_scan_submissions": 0,
+    "historical_candidates_queried": 0,
+    "positive_only": true,
+    "phishing_query": "task.tags:phishing AND task.visibility:public AND page.status:200 AND date:[2026-11-10 TO 2026-11-27] AND NOT task.domain:edgeone.dev"
+  },
+  "counts": {
+    "1": 4
+  },
+  "attempts": 100,
+  "requests": 109,
+  "attempt_states": {
+    "source_label_or_page_quality_not_supported": 96,
+    "complete": 4
+  },
+  "stop": null,
+  "complete": 4,
+  "test_evaluated": false
+}

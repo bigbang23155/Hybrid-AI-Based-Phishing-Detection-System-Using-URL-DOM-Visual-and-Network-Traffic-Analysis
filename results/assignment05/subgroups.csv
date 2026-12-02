@@ -1,0 +1,246 @@
+dataset,model,field,value,label,n,decisions,errors
+locked,dom,form,no form,0,1,1,0
+locked,dom,form,no form,1,5,5,2
+locked,dom,form,other form,0,10,10,0
+locked,dom,form,other form,1,7,7,3
+locked,dom,form,password,1,2,2,0
+locked,dom,band,complex,0,3,3,0
+locked,dom,band,complex,1,4,4,2
+locked,dom,band,middle,0,8,8,0
+locked,dom,band,middle,1,5,5,3
+locked,dom,band,simple,1,5,5,0
+locked,dom,source,official_page_assumed_benign,0,11,11,0
+locked,dom,source,urlscan_phishing_verdict,1,14,14,5
+locked,dom,inner,False,0,11,11,0
+locked,dom,inner,False,1,5,5,0
+locked,dom,inner,True,1,9,9,5
+locked,dom,scheme_missing,False,0,11,11,0
+locked,dom,scheme_missing,False,1,14,14,5
+locked,dom_led,form,no form,0,1,1,0
+locked,dom_led,form,no form,1,5,5,2
+locked,dom_led,form,other form,0,10,10,0
+locked,dom_led,form,other form,1,7,7,3
+locked,dom_led,form,password,1,2,2,0
+locked,dom_led,band,complex,0,3,3,0
+locked,dom_led,band,complex,1,4,4,2
+locked,dom_led,band,middle,0,8,8,0
+locked,dom_led,band,middle,1,5,5,3
+locked,dom_led,band,simple,1,5,5,0
+locked,dom_led,source,official_page_assumed_benign,0,11,11,0
+locked,dom_led,source,urlscan_phishing_verdict,1,14,14,5
+locked,dom_led,inner,False,0,11,11,0
+locked,dom_led,inner,False,1,5,5,0
+locked,dom_led,inner,True,1,9,9,5
+locked,dom_led,scheme_missing,False,0,11,11,0
+locked,dom_led,scheme_missing,False,1,14,14,5
+locked,http,form,no form,0,1,1,0
+locked,http,form,no form,1,5,5,4
+locked,http,form,other form,0,10,10,0
+locked,http,form,other form,1,7,7,1
+locked,http,form,password,1,2,2,1
+locked,http,band,complex,0,3,3,0
+locked,http,band,complex,1,4,4,1
+locked,http,band,middle,0,8,8,0
+locked,http,band,middle,1,5,5,3
+locked,http,band,simple,1,5,5,2
+locked,http,source,official_page_assumed_benign,0,11,11,0
+locked,http,source,urlscan_phishing_verdict,1,14,14,6
+locked,http,inner,False,0,11,11,0
+locked,http,inner,False,1,5,5,3
+locked,http,inner,True,1,9,9,3
+locked,http,scheme_missing,False,0,11,11,0
+locked,http,scheme_missing,False,1,14,14,6
+locked,stacked_final,form,no form,0,1,1,0
+locked,stacked_final,form,no form,1,5,5,3
+locked,stacked_final,form,other form,0,10,10,0
+locked,stacked_final,form,other form,1,7,7,0
+locked,stacked_final,form,password,1,2,2,0
+locked,stacked_final,band,complex,0,3,3,0
+locked,stacked_final,band,complex,1,4,4,1
+locked,stacked_final,band,middle,0,8,8,0
+locked,stacked_final,band,middle,1,5,5,2
+locked,stacked_final,band,simple,1,5,5,0
+locked,stacked_final,source,official_page_assumed_benign,0,11,11,0
+locked,stacked_final,source,urlscan_phishing_verdict,1,14,14,3
+locked,stacked_final,inner,False,0,11,11,0
+locked,stacked_final,inner,False,1,5,5,1
+locked,stacked_final,inner,True,1,9,9,2
+locked,stacked_final,scheme_missing,False,0,11,11,0
+locked,stacked_final,scheme_missing,False,1,14,14,3
+locked,url,form,no form,0,1,1,0
+locked,url,form,no form,1,5,5,3
+locked,url,form,other form,0,10,10,2
+locked,url,form,other form,1,7,7,1
+locked,url,form,password,1,2,2,1
+locked,url,band,complex,0,3,3,1
+locked,url,band,complex,1,4,4,1
+locked,url,band,middle,0,8,8,1
+locked,url,band,middle,1,5,5,2
+locked,url,band,simple,1,5,5,2
+locked,url,source,official_page_assumed_benign,0,11,11,2
+locked,url,source,urlscan_phishing_verdict,1,14,14,5
+locked,url,inner,False,0,11,11,2
+locked,url,inner,False,1,5,5,3
+locked,url,inner,True,1,9,9,2
+locked,url,scheme_missing,False,0,11,11,2
+locked,url,scheme_missing,False,1,14,14,5
+locked,url_dom,form,no form,0,1,1,0
+locked,url_dom,form,no form,1,5,5,0
+locked,url_dom,form,other form,0,10,10,0
+locked,url_dom,form,other form,1,7,7,2
+locked,url_dom,form,password,1,2,2,0
+locked,url_dom,band,complex,0,3,3,0
+locked,url_dom,band,complex,1,4,4,2
+locked,url_dom,band,middle,0,8,8,0
+locked,url_dom,band,middle,1,5,5,0
+locked,url_dom,band,simple,1,5,5,0
+locked,url_dom,source,official_page_assumed_benign,0,11,11,0
+locked,url_dom,source,urlscan_phishing_verdict,1,14,14,2
+locked,url_dom,inner,False,0,11,11,0
+locked,url_dom,inner,False,1,5,5,0
+locked,url_dom,inner,True,1,9,9,2
+locked,url_dom,scheme_missing,False,0,11,11,0
+locked,url_dom,scheme_missing,False,1,14,14,2
+locked,visual,form,no form,0,1,1,0
+locked,visual,form,no form,1,5,5,4
+locked,visual,form,other form,0,10,10,0
+locked,visual,form,other form,1,7,7,4
+locked,visual,form,password,1,2,2,0
+locked,visual,band,complex,0,3,3,0
+locked,visual,band,complex,1,4,4,4
+locked,visual,band,middle,0,8,8,0
+locked,visual,band,middle,1,5,5,3
+locked,visual,band,simple,1,5,5,1
+locked,visual,source,official_page_assumed_benign,0,11,11,0
+locked,visual,source,urlscan_phishing_verdict,1,14,14,8
+locked,visual,inner,False,0,11,11,0
+locked,visual,inner,False,1,5,5,3
+locked,visual,inner,True,1,9,9,5
+locked,visual,scheme_missing,False,0,11,11,0
+locked,visual,scheme_missing,False,1,14,14,8
+challenge,dom,form,no form,0,3,3,0
+challenge,dom,form,no form,1,3,3,1
+challenge,dom,form,other form,0,4,4,0
+challenge,dom,form,other form,1,4,4,3
+challenge,dom,band,middle,0,4,4,0
+challenge,dom,band,middle,1,4,4,3
+challenge,dom,band,simple,0,3,3,0
+challenge,dom,band,simple,1,3,3,1
+challenge,dom,source,alexa_bottom,0,4,4,0
+challenge,dom,source,alexa_medium,0,2,2,0
+challenge,dom,source,alexa_top,0,1,1,0
+challenge,dom,source,openPhish,1,2,2,1
+challenge,dom,source,phishTank,1,5,5,3
+challenge,dom,inner,False,0,7,7,0
+challenge,dom,inner,False,1,2,2,2
+challenge,dom,inner,True,1,5,5,2
+challenge,dom,scheme_missing,False,1,7,7,4
+challenge,dom,scheme_missing,True,0,7,7,0
+challenge,dom_led,form,no form,0,3,3,0
+challenge,dom_led,form,no form,1,3,3,1
+challenge,dom_led,form,other form,0,4,4,0
+challenge,dom_led,form,other form,1,4,4,3
+challenge,dom_led,band,middle,0,4,4,0
+challenge,dom_led,band,middle,1,4,4,3
+challenge,dom_led,band,simple,0,3,3,0
+challenge,dom_led,band,simple,1,3,3,1
+challenge,dom_led,source,alexa_bottom,0,4,4,0
+challenge,dom_led,source,alexa_medium,0,2,2,0
+challenge,dom_led,source,alexa_top,0,1,1,0
+challenge,dom_led,source,openPhish,1,2,2,1
+challenge,dom_led,source,phishTank,1,5,5,3
+challenge,dom_led,inner,False,0,7,7,0
+challenge,dom_led,inner,False,1,2,2,2
+challenge,dom_led,inner,True,1,5,5,2
+challenge,dom_led,scheme_missing,False,1,7,7,4
+challenge,dom_led,scheme_missing,True,0,7,7,0
+challenge,http,form,no form,0,3,0,0
+challenge,http,form,no form,1,3,0,0
+challenge,http,form,other form,0,4,0,0
+challenge,http,form,other form,1,4,0,0
+challenge,http,band,middle,0,4,0,0
+challenge,http,band,middle,1,4,0,0
+challenge,http,band,simple,0,3,0,0
+challenge,http,band,simple,1,3,0,0
+challenge,http,source,alexa_bottom,0,4,0,0
+challenge,http,source,alexa_medium,0,2,0,0
+challenge,http,source,alexa_top,0,1,0,0
+challenge,http,source,openPhish,1,2,0,0
+challenge,http,source,phishTank,1,5,0,0
+challenge,http,inner,False,0,7,0,0
+challenge,http,inner,False,1,2,0,0
+challenge,http,inner,True,1,5,0,0
+challenge,http,scheme_missing,False,1,7,0,0
+challenge,http,scheme_missing,True,0,7,0,0
+challenge,stacked_final,form,no form,0,3,3,2
+challenge,stacked_final,form,no form,1,3,3,0
+challenge,stacked_final,form,other form,0,4,4,1
+challenge,stacked_final,form,other form,1,4,4,1
+challenge,stacked_final,band,middle,0,4,4,0
+challenge,stacked_final,band,middle,1,4,4,1
+challenge,stacked_final,band,simple,0,3,3,3
+challenge,stacked_final,band,simple,1,3,3,0
+challenge,stacked_final,source,alexa_bottom,0,4,4,2
+challenge,stacked_final,source,alexa_medium,0,2,2,0
+challenge,stacked_final,source,alexa_top,0,1,1,1
+challenge,stacked_final,source,openPhish,1,2,2,0
+challenge,stacked_final,source,phishTank,1,5,5,1
+challenge,stacked_final,inner,False,0,7,7,3
+challenge,stacked_final,inner,False,1,2,2,1
+challenge,stacked_final,inner,True,1,5,5,0
+challenge,stacked_final,scheme_missing,False,1,7,7,1
+challenge,stacked_final,scheme_missing,True,0,7,7,3
+challenge,url,form,no form,0,3,3,2
+challenge,url,form,no form,1,3,3,2
+challenge,url,form,other form,0,4,4,3
+challenge,url,form,other form,1,4,4,2
+challenge,url,band,middle,0,4,4,3
+challenge,url,band,middle,1,4,4,3
+challenge,url,band,simple,0,3,3,2
+challenge,url,band,simple,1,3,3,1
+challenge,url,source,alexa_bottom,0,4,4,3
+challenge,url,source,alexa_medium,0,2,2,2
+challenge,url,source,alexa_top,0,1,1,0
+challenge,url,source,openPhish,1,2,2,1
+challenge,url,source,phishTank,1,5,5,3
+challenge,url,inner,False,0,7,7,5
+challenge,url,inner,False,1,2,2,1
+challenge,url,inner,True,1,5,5,3
+challenge,url,scheme_missing,False,1,7,7,4
+challenge,url,scheme_missing,True,0,7,7,5
+challenge,url_dom,form,no form,0,3,3,2
+challenge,url_dom,form,no form,1,3,3,0
+challenge,url_dom,form,other form,0,4,4,1
+challenge,url_dom,form,other form,1,4,4,1
+challenge,url_dom,band,middle,0,4,4,0
+challenge,url_dom,band,middle,1,4,4,1
+challenge,url_dom,band,simple,0,3,3,3
+challenge,url_dom,band,simple,1,3,3,0
+challenge,url_dom,source,alexa_bottom,0,4,4,2
+challenge,url_dom,source,alexa_medium,0,2,2,0
+challenge,url_dom,source,alexa_top,0,1,1,1
+challenge,url_dom,source,openPhish,1,2,2,0
+challenge,url_dom,source,phishTank,1,5,5,1
+challenge,url_dom,inner,False,0,7,7,3
+challenge,url_dom,inner,False,1,2,2,1
+challenge,url_dom,inner,True,1,5,5,0
+challenge,url_dom,scheme_missing,False,1,7,7,1
+challenge,url_dom,scheme_missing,True,0,7,7,3
+challenge,visual,form,no form,0,3,3,0
+challenge,visual,form,no form,1,3,3,3
+challenge,visual,form,other form,0,4,4,1
+challenge,visual,form,other form,1,4,4,1
+challenge,visual,band,middle,0,4,4,0
+challenge,visual,band,middle,1,4,4,2
+challenge,visual,band,simple,0,3,3,1
+challenge,visual,band,simple,1,3,3,2
+challenge,visual,source,alexa_bottom,0,4,4,1
+challenge,visual,source,alexa_medium,0,2,2,0
+challenge,visual,source,alexa_top,0,1,1,0
+challenge,visual,source,openPhish,1,2,2,1
+challenge,visual,source,phishTank,1,5,5,3
+challenge,visual,inner,False,0,7,7,1
+challenge,visual,inner,False,1,2,2,1
+challenge,visual,inner,True,1,5,5,3
+challenge,visual,scheme_missing,False,1,7,7,4
+challenge,visual,scheme_missing,True,0,7,7,1

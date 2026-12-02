@@ -1,5 +1,7 @@
 # Hybrid Phishing Detection Project
 
+[Assignment 05 final evaluation, offline demonstration and reproduction instructions](docs/assignment05/README.md)
+
 [Assignment 04 report, offline demonstration and reproduction instructions](docs/assignment04/course_handoff.md)
 
 ## Current Assignment 03 submission

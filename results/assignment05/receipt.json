@@ -1,0 +1,12 @@
+{
+  "protocol_commit": "141a9b21d1d4ac7140808ba884346ea5e0d86b57",
+  "bundle_sha256": "3616076b2518181b615a9a8e4fe5721c3bc8cd4683b1c3e28de519c7f838054b",
+  "locked_sha256": "94ecb5c3414ae2e7ddd0d67590c576b2e8290804089363fb34b83dd5bfcb3f54",
+  "challenge_sha256": "39565056f03b0e9b69a81042ee1596e373009cd9d4e287654d1104136f6a5af1",
+  "predictions_sha256": "7dfb06f3e026a5707c3f0fac1f6384eec841dd959857f8e9e25c42ff5440fa89",
+  "prediction_batches": {
+    "locked": 1,
+    "challenge": 1
+  },
+  "development_route_and_score_checks": 50
+}

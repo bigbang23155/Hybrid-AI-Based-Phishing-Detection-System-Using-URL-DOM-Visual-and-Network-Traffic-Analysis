@@ -104,7 +104,11 @@ def outputs(bundle,rows,mask=None):
  return table,p
 
 def predict(bundle,rows,mask=None):
- tables,p=outputs(bundle,rows,mask);choice=bundle['selected'];primary=tables[choice].copy();used=[];policies=[];cuts=[]
+ tables,p=outputs(bundle,rows,mask)
+ return route_predictions(bundle,rows,tables,p,bundle['selected'])
+
+def route_predictions(bundle,rows,tables,p,choice):
+ primary=tables[choice].copy();used=[];policies=[];cuts=[]
  for i in range(len(rows)):
   observed=[m for m,v in zip(MODS,p[i]) if np.isfinite(v)];pattern='+'.join(observed)
   needs_route=not np.isfinite(primary[i]) or (choice in ('stacked_fusion','weighted_fusion','equal_fusion') and len(observed)<4)

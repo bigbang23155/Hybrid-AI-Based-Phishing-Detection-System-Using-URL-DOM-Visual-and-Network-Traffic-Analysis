@@ -1,0 +1,15 @@
+{
+  "source": 99,
+  "redirect_without_final_identity_or_non_200": 45,
+  "ineligible_ValueError": 1,
+  "ineligible_InvalidURLError": 1,
+  "extracted": 52,
+  "independent_candidates": 24,
+  "matched": 14,
+  "challenge_sha256": "39565056f03b0e9b69a81042ee1596e373009cd9d4e287654d1104136f6a5af1",
+  "locked_sha256": "94ecb5c3414ae2e7ddd0d67590c576b2e8290804089363fb34b83dd5bfcb3f54",
+  "input_archive_sha256": "9228db6d8ce2ffb9870ba3425003c8d79392b1ee416295bea1122709311986b0",
+  "reference_key_count": 20311,
+  "reference_near_hash_count": 251,
+  "historical_scope": "available fingerprints; unknown campaigns and unarchived historical keys unresolved"
+}

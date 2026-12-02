@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent evaluation · case viewer</title>
+<style>
+*{box-sizing:border-box}body{max-width:900px;margin:40px auto;padding:0 20px;font:16px/1.45 "Segoe UI",Arial,sans-serif;color:#172e3b;background:#fff}
+h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.035em;line-height:1.1}h2{font-size:21px}label{display:inline-grid;gap:5px;margin-right:15px}select{font:inherit;padding:7px}section{margin:25px 0;border-top:2px solid #256660}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:7px;border-bottom:1px solid #d1dadb}th{font-size:14px;color:#344e5b}
+#tablewrap{overflow:auto}.muted{color:#445e69}.error{color:#8c3026;font-weight:600}.focus{background:#eaf3f1}small{color:#425661}
+</style>
+<h1>Independent evaluation</h1>
+<p class="muted">Explore the decisions recorded in the single frozen evaluation run.</p>
+<label>Evaluation set <select id="dataset"><option value="locked">Locked holdout · 25 pages</option><option value="challenge">Matched challenge · 14 pages</option></select></label>
+<label>Page <select id="caseid"></select></label>
+<section aria-live="polite"><h2 id="summary"></h2><p id="evidence"></p><div id="tablewrap">
+<table><thead><tr><th>Model</th><th>Route used</th><th>Score</th><th>Cutoff</th><th>Prediction</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<small>Scores are uncalibrated. A missing score means the required evidence was unavailable.</small>
+<script>
+const cases=__CASES__;
+const names={url:'URL',dom:'DOM',visual:'Visual',http:'HTTP',url_dom:'URL + DOM',stacked_final:'Final policy',dom_led:'DOM-led policy',stacked_fusion:'Stacked fusion',unavailable:'Unavailable'};
+const label=n=>n===null?'No decision':n===1?'Phishing':'Benign';
+const el=id=>document.getElementById(id);
+function showCase(){
+ const id=el('caseid').value, c=cases[id], truth=Number(c.label), result=c.models.stacked_final;
+ el('summary').textContent=id+' · '+label(result[3])+' prediction · '+(result[3]===truth?'correct':'error');
+ el('evidence').textContent='Source label: '+label(truth)+' ('+c.source+'). Form: '+c.form+'. HTML tags: '+Number(c.tags)+'. Available: '+c.pattern.replaceAll('+',', ')+'.';
+ const rows=el('rows');rows.replaceChildren();
+ for(const [key,[route,score,cut,pred]] of Object.entries(c.models)){
+  const row=rows.insertRow();if(key==='stacked_final')row.className='focus';
+  for(const value of [names[key],names[route]||route,score===null?'—':score.toFixed(3),pred===null?'—':cut.toFixed(3),label(pred)])row.insertCell().textContent=value;
+  if(pred!==null&&pred!==truth)row.lastChild.className='error';
+ }
+}
+function switchSet(){
+ const ids=Object.keys(cases).filter(k=>cases[k].dataset===el('dataset').value);
+ const sel=el('caseid');sel.replaceChildren(...ids.map(k=>new Option(k,k)));
+ sel.value=el('dataset').value==='locked'?'L13':'C04';showCase();
+}
+el('dataset').addEventListener('change',switchSet);el('caseid').addEventListener('change',showCase);switchSet();
+</script></html>

@@ -1,0 +1,5 @@
+-r ../../requirements.txt
+Pillow==13.0.0
+scipy==1.17.0
+cryptography==50.0.0
+pyzipper==0.3.6

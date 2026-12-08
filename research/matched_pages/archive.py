@@ -1,109 +1,75 @@
-"""Read existing public archives into an encrypted, score-blind collection packet."""
-import itertools
+"""Collect complete observations from previously indexed public scan IDs."""
 import json
 import os
-import re
 import sys
 from collections import Counter
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
 
 from phishing_url.url_cleaning import registered_domain
 from research.full_model_v1.acquire import source_label
-from research.urlscan_v1.client import Client, CaptureError, scan_id
+from research.urlscan_v1.client import CaptureError, Client, scan_id
 from research.urlscan_v1.secure_store import seal_directory
-from research.submission_v3.challenge import digest, structure
+from research.submission_v3.challenge import structure
 
-QUERIES = [
-    (0, 'page.domain:edu AND filename:login'), (0,'page.domain:gov AND filename:login'),
-    (0, 'page.domain:edu AND page.url:login'), (0,'page.domain:gov AND page.url:login'),
-    (0, 'page.domain:edu AND stats.requests:[1 TO 22]'),
-    (0, 'page.domain:gov AND stats.requests:[1 TO 22]'),
-    (1, 'task.source:openphish'), (1,'task.source:phishtank'),
-    (1, 'task.source:openphish AND stats.requests:[1 TO 35]'),
-    (1, 'task.source:phishtank AND stats.requests:[1 TO 35]')]
-
-def eligible_control(url):
-    p=urlsplit(url)
-    domain=registered_domain(url)
-    if not domain or not domain.endswith(('.edu','.gov')) or p.username or p.password:
-        return False
-    return p.hostname in (domain,'www.'+domain) or bool(re.match(
-        r'^(?:cas|idp|login|auth|weblogin|identity|sso|portal|signin|accounts|shibboleth|webmail)[.-]',p.hostname or ''))
-
-def main(out):
-    root=out/'raw'
+def collect(output):
+    root = output / 'raw'
     root.mkdir(parents=True)
-    cli=Client(os.environ['URLSCAN_API_KEY'],request_limit=300,interval=.45,attempts=1)
-    candidates=[{},{}]
-    counts=Counter()
+    queue = json.loads(Path('research/matched_pages/queue.json').read_text())
+    client = Client(os.environ['URLSCAN_API_KEY'], request_limit=860, interval=.42, attempts=1)
+    counts = Counter()
+    total_bytes = 0
     try:
-        for y,query in QUERIES:
-            data=json.loads(cli.get('/api/v1/search/?'+urlencode(dict(q=query+' AND page.status:200 AND task.visibility:public',size=100))).body)
-            for hit in data.get('results',[]):
-                uid=hit['_id']
-                page=hit['page']['url']
-                d=registered_domain(page)
-                if not d or (not y and not eligible_control(page)):
+        for item in queue:
+            uid = scan_id(item['scan'])
+            label = item['label']
+            counts['attempts'] += 1
+            try:
+                evidence = client.get('/api/v1/result/' + uid + '/').body
+                record = json.loads(evidence)
+                task, page = record['task'], record['page']
+                if task.get('uuid') != uid or task.get('visibility') != 'public' or int(page.get('status',0)) != 200:
                     continue
-                candidates[y][uid]=(page, d, hit['page'].get('title',''))
-        pools=[]
-        for y, hits in enumerate(candidates):
-            seen=set()
-            ordered=[]
-            for uid,(page,d,title) in sorted(hits.items(),key=lambda x:(
-                    not bool(re.search(r'log.?in|sign.?in|webmail|authentica',x[1][2],re.I)),digest(x[0]))):
-                if d not in seen:
-                    ordered.append(uid)
-                    seen.add(d)
-            pools.append(ordered)
-        for both in itertools.zip_longest(*pools):
-            for y,uid in enumerate(both):
-                if not uid or counts['accepted_'+str(y)]>=44:
+                if not record.get('data', {}).get('requests'):
                     continue
-                scan_id(uid)
-                counts['tried_'+str(y)]+=1
-                try:
-                    j=json.loads(cli.get('/api/v1/result/'+uid+'/').body)
-                    t,p=j['task'],j['page']
-                    if t.get('uuid')!=uid or t.get('visibility')!='public' or int(p.get('status',0))!=200:
+                domain = registered_domain(page['url'])
+                if label:
+                    if task.get('source') not in ('openphish','phishtank') or source_label(record,1) != 1:
                         continue
-                    if registered_domain(p['url'])!=registered_domain(t['url']):
+                else:
+                    if domain != item['final_domain'] or domain != registered_domain(task['url']):
                         continue
-                    if y and source_label(j,1)!=1:
+                    if any(v.get('malicious') for v in record.get('verdicts',{}).values() if isinstance(v,dict)):
                         continue
-                    if not y and (not all(eligible_control(u) for u in (p['url'],t['url'])) or
-                            any(v.get('malicious') for v in j.get('verdicts',{}).values() if isinstance(v,dict))):
-                        continue
-                    if not j.get('data',{}).get('requests'):
-                        continue
-                    markup=cli.get('/dom/'+uid+'/').body
-                    if len(markup)>2*1024**2:
-                        continue
-                    s=markup.decode('utf-8-sig')
-                    if structure(s)[1]>=200 and 'password' not in s.lower():
-                        continue
-                    png=cli.get('/screenshots/'+uid+'.png').body
-                    if not png.startswith(b'\x89PNG'):
-                        continue
-                    folder=root/uid
-                    folder.mkdir()
-                    (folder/'dom.txt').write_bytes(markup)
-                    (folder/'shot.png').write_bytes(png)
-                    (folder/'result.json').write_text(json.dumps(j))
-                    (folder/'label.txt').write_text(str(y))
-                    counts['accepted_'+str(y)]+=1
-                except CaptureError as exc:
-                    if exc.status in (401,403,429) or exc.code=='request_budget_exhausted':
-                        raise
-                    counts[exc.code]+=1
-                except (KeyError,ValueError,UnicodeError):
-                    counts['malformed']+=1
-    except CaptureError as exc:
-        counts['stop_'+exc.code]+=1
-    counts['requests']=cli.requests
-    (root/'receipt.json').write_text(json.dumps(counts))
-    print(json.dumps(counts))
-    seal_directory(root,out/'matched.enc',Path('research/matched_pages/public.pem'))
-if __name__=='__main__':
-    main(Path(sys.argv[1]))
+                markup = client.get('/dom/' + uid + '/').body
+                if not 100 < len(markup) < 2_000_000:
+                    continue
+                tags = structure(markup.decode('utf-8-sig'))[1]
+                if not 5 <= tags <= (600 if item['topic']=='login' else 199):
+                    continue
+                pixels = client.get('/screenshots/' + uid + '.png').body
+                if not pixels.startswith(b'\x89PNG'):
+                    continue
+                total_bytes += len(markup) + len(pixels) + len(evidence)
+                if total_bytes > 390_000_000:
+                    counts['size_bound'] = 1
+                    break
+                folder = root / uid
+                folder.mkdir()
+                for name,data in [('result.json',evidence),('dom.txt',markup),('shot.png',pixels)]:
+                    (folder / name).write_bytes(data)
+                (folder/'label.txt').write_text(str(label))
+                (folder/'topic.txt').write_text(item['topic'])
+                counts['complete_'+str(label)] += 1
+            except CaptureError as exc:
+                counts[exc.code] += 1
+                if exc.status in (401,403,429) or exc.code == 'request_budget_exhausted':
+                    break
+            except (KeyError,ValueError,UnicodeError):
+                counts['malformed'] += 1
+    finally:
+        counts['requests'] = client.requests
+        (root/'receipt.json').write_text(json.dumps(counts))
+        print(json.dumps(counts))
+        seal_directory(root, output/'matched.enc', Path('research/matched_pages/public.pem'))
+if __name__ == '__main__':
+    collect(Path(sys.argv[1]))

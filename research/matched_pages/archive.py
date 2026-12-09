@@ -1,4 +1,5 @@
 """Collect complete observations from previously indexed public scan IDs."""
+import hashlib
 import json
 import os
 import sys
@@ -12,15 +13,46 @@ from research.urlscan_v1.client import CaptureError, Client, scan_id
 from research.urlscan_v1.secure_store import seal_directory
 from research.submission_v3.challenge import structure
 
+def recover_previous_domains(queue, root, client, counts):
+    for item in queue:
+        uid = scan_id(item['scan'])
+        try:
+            payload = client.get('/api/v1/result/' + uid + '/').body
+            record = json.loads(payload)
+            task = record['task']
+            if task.get('uuid') != uid or task.get('visibility') != 'public':
+                counts['invalid'] += 1
+                continue
+            hashes = []
+            for url in (task['url'], record['page']['url']):
+                domain = registered_domain(url)
+                if not domain:
+                    break
+                hashes.append(hashlib.sha256(domain.encode()).hexdigest())
+            if len(hashes) == 2:
+                with (root / 'domain_hashes.jsonl').open('a') as handle:
+                    handle.write(json.dumps({'scan': uid, 'domain_hashes': hashes}) + '\n')
+                counts['resolved'] += 1
+        except CaptureError as exc:
+            counts[exc.code] += 1
+            if exc.status in (401, 403, 429) or exc.code == 'request_budget_exhausted':
+                break
+        except (KeyError, ValueError, UnicodeError):
+            counts['invalid'] += 1
+
+
 def collect(output):
     root = output / 'raw'
     root.mkdir(parents=True)
     queue = json.loads(Path('research/matched_pages/queue.json').read_text())
-    client = Client(os.environ['URLSCAN_API_KEY'], request_limit=220, interval=.42, attempts=1)
+    client = Client(os.environ['URLSCAN_API_KEY'], request_limit=280, interval=.42, attempts=1)
     counts = Counter()
     deadline = time.monotonic() + 450
     total_bytes = 0
     try:
+        if queue and queue[0].get('topic') == 'history_domains':
+            recover_previous_domains(queue, root, client, counts)
+            return
         for item in queue:
             if time.monotonic() >= deadline:
                 counts['time_bound'] = 1

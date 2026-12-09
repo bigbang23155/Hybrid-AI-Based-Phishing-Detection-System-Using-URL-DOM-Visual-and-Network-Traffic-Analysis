@@ -6,6 +6,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from phishing_url.url_cleaning import registered_domain
 from research.full_model_v1.acquire import source_label
@@ -70,7 +71,12 @@ def collect(output):
                     continue
                 domain = registered_domain(page['url'])
                 if label:
-                    if task.get('source') not in ('openphish','phishtank'):
+                    report_host = item.get('report_host')
+                    if report_host:
+                        if urlsplit(page['url']).hostname != report_host or urlsplit(task['url']).hostname != report_host:
+                            counts['report_host_mismatch'] += 1
+                            continue
+                    elif task.get('source') not in ('openphish','phishtank'):
                         continue
                 else:
                     if domain != item['final_domain'] or domain != registered_domain(task['url']):
@@ -92,6 +98,8 @@ def collect(output):
                     break
                 folder = root / uid
                 folder.mkdir()
+                if item.get('report'):
+                    (folder/'external_report.txt').write_text(item['report'])
                 if label and source_label(record, 1) != 1:
                     (folder/'corroboration_pending.txt').write_text('Feed attribution only. External adjudication required.')
                     counts['feed_only'] += 1

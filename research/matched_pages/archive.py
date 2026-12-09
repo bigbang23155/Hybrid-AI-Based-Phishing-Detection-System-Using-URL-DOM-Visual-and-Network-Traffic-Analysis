@@ -45,7 +45,7 @@ def collect(output):
     root = output / 'raw'
     root.mkdir(parents=True)
     queue = json.loads(Path('research/matched_pages/queue.json').read_text())
-    client = Client(os.environ['URLSCAN_API_KEY'], request_limit=280, interval=.42, attempts=1)
+    client = Client(os.environ['URLSCAN_API_KEY'], request_limit=120, interval=.42, attempts=1)
     counts = Counter()
     deadline = time.monotonic() + 450
     total_bytes = 0

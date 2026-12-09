@@ -16,7 +16,7 @@ def collect(output):
     root = output / 'raw'
     root.mkdir(parents=True)
     queue = json.loads(Path('research/matched_pages/queue.json').read_text())
-    client = Client(os.environ['URLSCAN_API_KEY'], request_limit=265, interval=.42, attempts=1)
+    client = Client(os.environ['URLSCAN_API_KEY'], request_limit=220, interval=.42, attempts=1)
     counts = Counter()
     deadline = time.monotonic() + 450
     total_bytes = 0
@@ -38,7 +38,7 @@ def collect(output):
                     continue
                 domain = registered_domain(page['url'])
                 if label:
-                    if task.get('source') not in ('openphish','phishtank') or source_label(record,1) != 1:
+                    if task.get('source') not in ('openphish','phishtank'):
                         continue
                 else:
                     if domain != item['final_domain'] or domain != registered_domain(task['url']):
@@ -60,6 +60,9 @@ def collect(output):
                     break
                 folder = root / uid
                 folder.mkdir()
+                if label and source_label(record, 1) != 1:
+                    (folder/'corroboration_pending.txt').write_text('Feed attribution only. External adjudication required.')
+                    counts['feed_only'] += 1
                 for name,data in [('result.json',evidence),('dom.txt',markup),('shot.png',pixels)]:
                     (folder / name).write_bytes(data)
                 (folder/'label.txt').write_text(str(label))
